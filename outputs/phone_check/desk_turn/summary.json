@@ -1,0 +1,49 @@
+{
+ "rec": "desk_turn",
+ "dir": "C:\\Users\\xrlab\\Desktop\\Claude\\Vision Project\\data\\phone\\desk_turn\\ad46c04e40",
+ "n_frames": 633,
+ "path_cm": 16.597065375378893,
+ "extent_cm": 3.1009079999999996,
+ "max_dist_from_start_cm": 3.2327507751845084,
+ "max_rot_from_start_deg": 49.82348966707874,
+ "median_step_mm": 0.2398644746061445,
+ "max_step_mm": 0.9925981768031831,
+ "alignment": [
+  {
+   "frame": 63,
+   "chamfer_px": 1.587782859802246,
+   "best_dx": -1,
+   "best_dy": -2,
+   "best_chamfer_px": 1.2803345918655396,
+   "valid_high_conf": 0.7949422200520834,
+   "depth_median_m": 0.6919999718666077
+  },
+  {
+   "frame": 316,
+   "chamfer_px": 1.6043914556503296,
+   "best_dx": -2,
+   "best_dy": -1,
+   "best_chamfer_px": 0.9028187394142151,
+   "valid_high_conf": 0.7896321614583334,
+   "depth_median_m": 0.6700000166893005
+  },
+  {
+   "frame": 569,
+   "chamfer_px": 1.9439053535461426,
+   "best_dx": 3,
+   "best_dy": -2,
+   "best_chamfer_px": 1.426020860671997,
+   "valid_high_conf": 0.7937418619791666,
+   "depth_median_m": 0.6850000023841858
+  }
+ ],
+ "pairs_median": {
+  "absrel_II": 0.06325210258364677,
+  "absrel_IJ": 0.05929882079362869,
+  "gain_I": -0.0019298847764730453,
+  "rot_err": 0.20232672000608543,
+  "tdir_err": 84.28403598666512,
+  "focal_est": 382.9761657714844,
+  "focal_arkit": 364.1962933333333
+ }
+}

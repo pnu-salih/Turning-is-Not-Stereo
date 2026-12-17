@@ -1,0 +1,72 @@
+  scene  seq  n_frames  n_bad_pose  contiguous
+   fire    1      1000           0        True
+   fire    2      1000           0        True
+pumpkin    2      1000           0        True
+pumpkin    3      1000           0        True
+pumpkin    6      1000           0        True
+pumpkin    8      1000           0        True
+
+all pairs: 349,020
+
+pairs per baseline bin (cm):
+bbin      0-1    1-3   3-10   10-30     >30     All
+scene                                              
+fire     1539   5008  17082   44881   47830  116340
+pumpkin  3639  11839  41282   92354   83566  232680
+All      5178  16847  58364  137235  131396  349020
+
+% per scene:
+bbin     0-1  1-3  3-10  10-30   >30
+scene                               
+fire     1.3  4.3  14.7   38.6  41.1
+pumpkin  1.6  5.1  17.7   39.7  35.9
+
+baseline x rotation:
+rbin     0-2    2-5   5-10   10-20    >20     All
+bbin                                             
+0-1     4486    628     64       0      0    5178
+1-3     9330   5686   1225     512     94   16847
+3-10    7282  25348  14446    7233   4055   58364
+10-30   2443  21316  46533   43495  23448  137235
+>30      380   4536  24296   49512  52672  131396
+All    23921  57514  86564  100752  80269  349020
+
+median gap per baseline bin:
+bbin
+0-1       1.0
+1-3       3.0
+3-10     10.0
+10-30    26.0
+>30      45.0
+
+baseline quantiles per scene (cm):
+          0.1    0.5    0.9
+scene                      
+fire     5.00  24.99  56.44
+pumpkin  4.34  21.85  54.27
+
+near-pure rotation:
+{
+ "baseline<1cm & rot>=2deg": 692,
+ "baseline<1cm & rot>=5deg": 64,
+ "baseline<1cm & rot>=10deg": 0,
+ "baseline<2cm & rot>=2deg": 3530,
+ "baseline<2cm & rot>=5deg": 678,
+ "baseline<2cm & rot>=10deg": 169
+}
+
+SAMPLE (1300 pairs, seed 0):
+rbin   0-2  2-5  5-10  10-20  >20   All
+bbin                                   
+0-1     98   98    64      0    0   260
+1-3     52   52    52     52   52   260
+3-10    52   52    52     52   52   260
+10-30   52   52    52     52   52   260
+>30     52   52    52     52   52   260
+All    306  306   272    208  208  1300
+
+bbin     0-1  1-3  3-10  10-30  >30   All
+scene                                    
+fire     130  130   130    130  130   650
+pumpkin  130  130   130    130  130   650
+All      260  260   260    260  260  1300

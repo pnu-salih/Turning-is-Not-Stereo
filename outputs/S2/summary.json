@@ -1,0 +1,141 @@
+{
+ "n_all": 1047060,
+ "n_sample": 2000,
+ "n_synth": 300,
+ "near_pure_rotation": {
+  "baseline<1cm & rot>=2deg": 4811,
+  "baseline<1cm & rot>=5deg": 574,
+  "baseline<1cm & rot>=10deg": 157,
+  "baseline<2cm & rot>=2deg": 17140,
+  "baseline<2cm & rot>=5deg": 3618,
+  "baseline<2cm & rot>=10deg": 1235
+ },
+ "seqs": [
+  {
+   "scene": "chess",
+   "seq": 1,
+   "n_frames": 1000,
+   "n_bad_pose": 0,
+   "contiguous": true
+  },
+  {
+   "scene": "chess",
+   "seq": 2,
+   "n_frames": 1000,
+   "n_bad_pose": 0,
+   "contiguous": true
+  },
+  {
+   "scene": "chess",
+   "seq": 3,
+   "n_frames": 1000,
+   "n_bad_pose": 0,
+   "contiguous": true
+  },
+  {
+   "scene": "chess",
+   "seq": 4,
+   "n_frames": 1000,
+   "n_bad_pose": 0,
+   "contiguous": true
+  },
+  {
+   "scene": "chess",
+   "seq": 5,
+   "n_frames": 1000,
+   "n_bad_pose": 0,
+   "contiguous": true
+  },
+  {
+   "scene": "chess",
+   "seq": 6,
+   "n_frames": 1000,
+   "n_bad_pose": 0,
+   "contiguous": true
+  },
+  {
+   "scene": "heads",
+   "seq": 1,
+   "n_frames": 1000,
+   "n_bad_pose": 0,
+   "contiguous": true
+  },
+  {
+   "scene": "heads",
+   "seq": 2,
+   "n_frames": 1000,
+   "n_bad_pose": 0,
+   "contiguous": true
+  },
+  {
+   "scene": "office",
+   "seq": 1,
+   "n_frames": 1000,
+   "n_bad_pose": 0,
+   "contiguous": true
+  },
+  {
+   "scene": "office",
+   "seq": 2,
+   "n_frames": 1000,
+   "n_bad_pose": 0,
+   "contiguous": true
+  },
+  {
+   "scene": "office",
+   "seq": 3,
+   "n_frames": 1000,
+   "n_bad_pose": 0,
+   "contiguous": true
+  },
+  {
+   "scene": "office",
+   "seq": 4,
+   "n_frames": 1000,
+   "n_bad_pose": 0,
+   "contiguous": true
+  },
+  {
+   "scene": "office",
+   "seq": 5,
+   "n_frames": 1000,
+   "n_bad_pose": 0,
+   "contiguous": true
+  },
+  {
+   "scene": "office",
+   "seq": 6,
+   "n_frames": 1000,
+   "n_bad_pose": 0,
+   "contiguous": true
+  },
+  {
+   "scene": "office",
+   "seq": 7,
+   "n_frames": 1000,
+   "n_bad_pose": 0,
+   "contiguous": true
+  },
+  {
+   "scene": "office",
+   "seq": 8,
+   "n_frames": 1000,
+   "n_bad_pose": 0,
+   "contiguous": true
+  },
+  {
+   "scene": "office",
+   "seq": 9,
+   "n_frames": 1000,
+   "n_bad_pose": 0,
+   "contiguous": true
+  },
+  {
+   "scene": "office",
+   "seq": 10,
+   "n_frames": 1000,
+   "n_bad_pose": 0,
+   "contiguous": true
+  }
+ ]
+}

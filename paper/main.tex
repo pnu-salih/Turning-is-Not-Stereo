@@ -1,0 +1,565 @@
+% Final report, Deep Learning for Computer Vision (paper format: A4, 10 pt, two columns, single-spaced).
+% Compile on Overleaf with pdfLaTeX. All numbers come from REPORT.md / outputs/ (see the code link below).
+\documentclass[10pt,a4paper,twocolumn]{article}
+\usepackage[a4paper,top=2cm,bottom=2.2cm,left=1.8cm,right=1.8cm,columnsep=0.6cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{siunitx}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.0ex plus 0.5ex}{0.6ex}
+\titlespacing*{\subsection}{0pt}{0.8ex plus 0.4ex}{0.4ex}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+
+\newcommand{\absrel}{\mathrm{AbsRel}}
+\newcommand{\F}{\mathcal{F}}
+
+\title{\vspace{-1.2cm}\textbf{Turning Your Head Is Not Stereo:\\How Much Does DUSt3R Use the Second Image?}}
+\author{Author Name\\ \small Deep Learning for Computer Vision, Final Report \\
+\small Code and per-pair results: \url{https://github.com/pnu-salih/Turning-is-Not-Stereo}}
+\date{\vspace{-0.6cm}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+DUSt3R reconstructs 3D from two images with a single network, without camera calibration. But it is also a strong
+single-image depth predictor, so it is unclear how much of its output actually comes from the second image. We measure
+this directly with the \emph{stereo gain}: the drop in depth error of image $I$ when DUSt3R sees a real second view $J$
+instead of $I$ twice. On 3{,}247 real pairs from five 7-Scenes scenes, stratified by camera baseline, plus 500
+synthetic pure-rotation pairs, we find that (1)~turning the camera is not stereo: with zero or sub-centimetre
+baseline the second view removes only 1--2\% of the depth error, rising steadily to 22\% above 30\,cm; (2)~fake second
+views (a grey image, a mirrored copy, another room) leave depth unchanged, while a plausible but geometrically wrong
+view makes it 33\% worse; and (3)~DUSt3R's confidence does not reveal when the second view was useless. It even
+points the wrong way (AUROC 0.32), while DUSt3R's own estimated camera motion (0.75) and the agreement between the two
+pair orders (0.71) do. A black-free synthetic test also reveals a small \emph{context} gain for large pure turns
+(up to 12\% of the error at 20\textdegree), which we report as an open observation. A hand-held iPhone LiDAR study
+(three scenes, 2{,}199 pairs) shows the same pattern once the baseline is measured relative to scene depth. Across
+both datasets, \emph{whether} the second view helps follows parallax, but \emph{how much} it helps depends strongly on
+the scene.
+\end{abstract}
+
+%=====================================================================
+\section{Introduction}
+Classical two-view geometry is clear about when a second image helps with depth. Depth comes from parallax, and
+parallax needs a baseline. If the camera only rotates about its centre, the two images are related by a homography
+and carry no depth information at all~\cite{hartley2004}. ``Turning your head is not stereo.''
+
+Recent 3D foundation models break this clean picture. DUSt3R~\cite{dust3r} takes two uncalibrated images and regresses
+a dense \emph{pointmap} for each, in the frame of the first camera. The same holds for its successors, such as
+MASt3R~\cite{mast3r} and VGGT~\cite{vggt}. These networks are trained on large data and are excellent single-image
+depth predictors as well: given the same image twice, DUSt3R still produces a plausible 3D shape. A good two-view
+output therefore does not prove that the second view was used. If a downstream system (SLAM, AR, robotics) relies
+on the output as if it were triangulated, it can be wrong precisely in the situations where people expect geometry
+to work, such as a hand-held camera that turns more than it moves.
+
+We ask three questions:
+\begin{enumerate}\setlength\itemsep{0pt}
+\item \textbf{How much of DUSt3R's depth comes from the second image, and how does this depend on the camera
+baseline?} We define the stereo gain $G(I,J)$ and measure it over five baseline bins and zero-baseline synthetic
+rotations.
+\item \textbf{What does DUSt3R do with a second view that carries no valid geometry?} We replace $J$ with
+counterfactual images.
+\item \textbf{Does DUSt3R know when it is guessing?} We test whether its confidence, or other signals it produces,
+detect pairs where the second view did not help.
+\end{enumerate}
+We do not train anything; the study is inference and analysis only, on five scenes of 7-Scenes~\cite{shotton2013}
+with mesh-rendered depth maps aligned to the RGB images~\cite{dsacstar}, and on three scenes that we recorded with a
+phone that provides LiDAR depth and camera poses. All per-pair results are stored as CSV, so
+every number and figure in this report can be rebuilt without rerunning the model.
+
+%=====================================================================
+\section{Related Work}
+\textbf{Two-view and multi-view 3D.} Classical pipelines match features (e.g.\ SIFT~\cite{sift}), estimate the
+essential matrix~\cite{nister2004} and triangulate~\cite{hartley2004}. They fail for small baselines, where translation
+is unobservable, and for wide baselines, where matching breaks. DUSt3R~\cite{dust3r} replaces the pipeline with a
+transformer that cross-attends between the two views and regresses pointmaps. MASt3R~\cite{mast3r} adds dense
+descriptors and metric scale, and VGGT~\cite{vggt} extends the idea to many views. Evaluations of these models
+usually report pose and depth accuracy on standard benchmarks, but not how much each output depends on the second view.
+
+\textbf{Monocular depth.} Single-image depth networks~\cite{eigen2014,midas,depthanything} reach low error on indoor
+scenes once the unknown scale is removed. We use the same scale-invariant protocol (median scaling, AbsRel) so that
+single-view and two-view outputs are directly comparable.
+
+\textbf{Small-baseline geometry.} Depth from very small motion is possible, but it is ill-conditioned and needs
+careful modelling of the tiny parallax~\cite{yu2014,ha2016}. A pure rotation gives no parallax at all; the two
+images are related by $H = K R K^{-1}$~\cite{hartley2004}. We use this to build zero-baseline pairs with known ground
+truth.
+
+\textbf{Learned confidence.} DUSt3R predicts a per-pixel confidence $C$ and is trained with the
+confidence-weighted regression loss $C\cdot\ell - \alpha\log C$, a form related to aleatoric-uncertainty
+learning~\cite{kendall2017}. Such confidence is known to be imperfectly calibrated~\cite{guo2017}. We test a specific
+use: whether it signals that the geometry came from a single image.
+
+%=====================================================================
+\section{Method}
+
+\subsection{Stereo gain}
+Let $\F(I,J)$ be DUSt3R's output for the ordered pair $(I,J)$ and $D_1(\F(I,J))$ the depth of view~1, i.e.\ the
+$z$ coordinate of the view-1 pointmap. Each predicted depth map is aligned to ground truth (GT) with one median
+scale on valid GT pixels, $s=\mathrm{med}(d^{gt})/\mathrm{med}(d)$, and scored with
+$\absrel = \frac{1}{N}\sum |s\,d - d^{gt}|/d^{gt}$. The stereo gain of a pair is
+\begin{equation}
+G(I,J) = \absrel\big(\F(I,I)\big) - \absrel\big(\F(I,J)\big).
+\end{equation}
+$\F(I,I)$ is DUSt3R given the same image twice, i.e.\ its single-view answer in the same output format. $G \approx 0$
+means the second view added nothing to the depth of $I$; $G>0$ means it helped. We also report $G$ as a share of
+the single-view error, $G/\absrel(\F(I,I))$. Per pair we run four forward passes: $\F(I,I)$, $\F(I,J)$, $\F(J,J)$
+and $\F(J,I)$. The last one is used for the pair-order signal in \S\ref{sec:know}.
+
+\textbf{Model.} DUSt3R ViT-Large with the DPT head at 512 px (\texttt{DUSt3R\_ViTLarge\_BaseDecoder\_512\_dpt}), on
+one RTX~4080. Images of $640\times480$ are resized to $512\times384$ (no crop). One forward pass takes 0.15\,s and
+2.6\,GB of GPU memory; a pair with four passes and I/O takes 0.54\,s.
+
+\textbf{Pose.} From $\F(I,J)$ we estimate the focal length from the view-1 pointmap~\cite{dust3r} and run
+PnP-RANSAC (SQPnP~\cite{sqpnp}) on pixels of $J$ with confidence $>3$ and their 3D points. We report rotation error and
+translation-direction error against GT, and the estimated motion $|t|/\mathrm{med}(d)$.
+
+\subsection{Data and ground truth}
+We use five 7-Scenes~\cite{shotton2013} scenes: chess, heads and office, then fire and pumpkin, added later with
+the same pipeline. The raw Kinect depth is not registered to the RGB images,
+so we use the depth maps rendered from the scene meshes and aligned to RGB that were released for
+DSAC*~\cite{dsacstar}. We checked the alignment by comparing depth edges with RGB edges on three frames per scene. In
+chess, rendered depth edges lie 2.3--4.3\,px from the nearest RGB edge, and the best global shift is $\le$3\,px. Raw
+depth is offset by 5.2--5.8\,px, with a best shift that changes from frame to frame (up to 23\,px), so it is not a
+fixed offset. We therefore use rendered depth only. Fire gives 2.8--4.1\,px. In pumpkin the score is higher
+(6.4--6.6\,px, and 30\,px on one blurry frame), but by eye the depth edges lie on the object outlines; the score is
+high because the blurry images have few sharp RGB edges. Intrinsics are $f=525$\,px with the principal point at the
+image centre (as in the DSAC* code), i.e.\ $f=420$\,px at $512\times384$. GT depth is resized with nearest-neighbour
+interpolation, and invalid pixels are kept masked. As a sanity check, $\F(I,I)$ on five frames per scene gives a
+median AbsRel of 0.063 (chess), 0.044 (fire) and 0.031 (pumpkin), normal values for single-image indoor depth.
+
+The released rendered depth covers only the training sequences (chess 01/02/04/06, fire 01/02, heads 02, office
+01/03/04/05/08/10, pumpkin 02/03/06/08), so all pairs come from these sequences. Heads therefore has a single sequence.
+
+\subsection{Pair sampling}
+For every sequence we enumerate all pairs $(i,j)$ with $1 \le j-i \le 60$ (1{,}047{,}060 pairs in chess, heads and
+office; 349{,}020 in the training sequences of fire and pumpkin) and compute the GT baseline (distance between camera
+centres) and relative rotation. Hand-held capture rarely turns without moving. In the first three scenes only 1.5\% of
+pairs have a baseline below 1\,cm, and most of these also rotate by less than 2\textdegree. Only 157 pairs combine
+$<$1\,cm with $\ge$10\textdegree\ of rotation, and the 25 pairs with more than 20\textdegree\ come from about five
+short moments of the videos; fire and pumpkin have no such pair at all. Frame gap is a poor proxy for baseline: at a
+gap of 30 frames the baseline varies by about $10\times$.
+
+We sample pairs evenly over baseline bins ($<$1, 1--3, 3--10, 10--30, $>$30\,cm), and within each bin evenly over
+rotation bins and scenes (seed 0): about 400 per bin for chess, heads and office, and 130 per bin and scene for fire
+and pumpkin, about 650 pairs per scene in all. This gives 3{,}274 real pairs, of which 27 span a one-frame GT pose jump
+of more than 5\,cm (likely GT errors) and are excluded: 3{,}247 pairs remain (634 in the $<$1\,cm bin, where some
+cells run out of pairs).
+
+\textbf{Synthetic pure rotation.} Because real zero-baseline pairs are rare and correlated, we also synthesise them.
+For a pure rotation $R$, the second image is exactly $I$ warped by $H = K R K^{-1}$, and the depth of view 1 does not
+change. We use 500 frames (100 per scene), each rotated about the yaw or pitch axis by 2, 5, 10, 20 or
+30\textdegree\ (100 pairs per angle). DUSt3R+PnP recovers the applied rotation with a median error of
+0.24\textdegree; in a check on three frames it
+estimated a translation of only 0.3--0.6\% of scene depth, so it sees these pairs as zero-baseline. The warp leaves black regions where $I$ has
+no content. Section~\ref{sec:turns} repeats the test with a black-free design.
+
+\subsection{Counterfactual second views}
+On 300 real pairs from chess, heads and office (60 per baseline bin) we keep $I$ and replace $J$ by five
+alternatives: (i)~$I$ itself; (ii)~$I$
+mirrored left-right; (iii)~a zoomed crop of $I$ (80\% window, shifted right by 10\% of the width, resized back); (iv)~a
+random frame from another scene; and (v)~a constant grey image. We measure the AbsRel of $I$, view-1 confidence, and the
+change in view-1 depth compared with the real $J$ (median $|d_X-d_J|/d_J$ after median normalisation).
+
+\subsection{Does DUSt3R know?}\label{sec:know}
+We label a pair \emph{low gain} if $G<\tau$. We set $\tau=0.0134$, the 95th percentile of $G$ on the synthetic
+pure-rotation pairs of the first three scenes, i.e.\ a gain that zero baseline reaches by chance (over all five scenes
+the same percentile is 0.0113; we keep the original value). We check robustness with $\tau \in
+\{0.005,0.01,0.02\}$. We then score signals that are available at test time, each oriented so that a higher value
+should mean ``low gain'', and report AUROC:
+\begin{itemize}\setlength\itemsep{0pt}
+\item mean confidence of $\F(I,J)$, view 1 and view 2 (low);
+\item confidence drop from $\F(I,I)$ to $\F(I,J)$;
+\item \emph{pair-order agreement}. The pixels of $I$ are predicted as view 1 of $\F(I,J)$ and as view 2 of $\F(J,I)$.
+We align the two point sets with a similarity transform~\cite{umeyama1991} and take the median residual divided by
+the median depth (low means agreement);
+\item DUSt3R's own estimated motion $|t|/\mathrm{med}(d)$ from PnP (small).
+\end{itemize}
+As a reference that DUSt3R does not have, we also score the GT baseline. Confidence intervals use 2{,}000 bootstrap
+resamples~\cite{efron1993} (seed 0).
+
+%=====================================================================
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_main_gain_vs_baseline_5scenes.pdf}
+\caption{\textbf{Stereo gain and pose vs camera baseline} (five scenes, 3{,}247 real + 500 synthetic pairs; medians with bootstrap
+95\% CI; grey column = synthetic pure rotation). \textbf{A}: the gain grows with baseline and is near zero for pure
+rotation and $<$1\,cm. \textbf{B}: at a fixed baseline, more rotation does not add gain. \textbf{C}: depth error
+with $I$ alone vs with $J$. \textbf{D}: mean confidence does not follow baseline. \textbf{E, F}: translation-direction
+and rotation error of DUSt3R+PnP vs SIFT + essential matrix (and homography) on the same pairs.}
+\label{fig:main}
+\end{figure*}
+
+\section{Experiments}
+
+\subsection{Stereo gain vs baseline}\label{sec:gain}
+Fig.~\ref{fig:main} and Table~\ref{tab:gain} give the main result. \textbf{With zero baseline or less than 1\,cm, the
+second view removes only 1--2\% of the depth error} (median gain 0.0013 for synthetic rotation and 0.0009 for
+$<$1\,cm). The gain then grows steadily with baseline: 0.0027 (5\%) at 1--3\,cm, 0.0047 (9\%) at 3--10\,cm, 0.0084
+(16\%) at 10--30\,cm and 0.0116 (22\%) above 30\,cm. The share of pairs with a gain above 0.01 rises from 12\% to 54\%.
+The single-view error stays at 0.052--0.061 in all bins, so the trend comes from $\F(I,J)$ improving
+(Fig.~\ref{fig:main}C).
+
+All five scenes show the same order, but \textbf{how much the second view helps depends on the scene}. Above 30\,cm the
+median gain is 0.021 in chess and 0.018 in heads (31\% and 33\% of the single-view error), 0.011 in fire (21\%), and
+only 0.007 in office and 0.004 in pumpkin (12\% and 11\%). Pumpkin has the easiest single-image depth (AbsRel 0.034,
+vs 0.054--0.073 elsewhere), so it has the least to gain. With the first three scenes alone the gain above 30\,cm was
+0.0151 [0.0137, 0.0166]; adding fire and pumpkin lowers it but leaves the shape of the curve unchanged.
+
+At a fixed baseline, pairs with more rotation gain the same or less (Fig.~\ref{fig:main}B). For example, at
+3--10\,cm the median gain is 0.0054 for rotations below 5\textdegree\ and 0.0012 for rotations above 20\textdegree, as
+overlap shrinks. The one exception, $<$1\,cm with $\ge$20\textdegree, comes from 20 pairs in a few events and is
+examined in \S\ref{sec:turns}.
+
+\begin{table}[t]
+\centering\small
+\caption{Stereo gain and pose per baseline bin, five scenes (medians; gain with 95\% CI). ``\% err'': gain as a share of
+$\absrel(\F(I,I))$. $t$-dir: translation-direction error (\textdegree) of DUSt3R+PnP / SIFT+E.}
+\label{tab:gain}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrcrcc}
+\toprule
+Baseline & $n$ & Gain [95\% CI] & \%\,err & AbsRel $I{,}I$ / $I{,}J$ & $t$-dir \\
+\midrule
+0 (synth) & 500 & 0.0013 [.0006,.0017] & 2 & .052 / .051 & -- \\
+$<$1\,cm  & 634 & 0.0009 [.0005,.0012] & 1 & .061 / .059 & 53 / 72 \\
+1--3      & 660 & 0.0027 [.0021,.0033] & 5 & .060 / .058 & 31 / 51 \\
+3--10     & 653 & 0.0047 [.0040,.0057] & 9 & .052 / .046 & 8.4 / 15 \\
+10--30    & 648 & 0.0084 [.0073,.0095] & 16 & .052 / .041 & 4.5 / 6.9 \\
+$>$30     & 652 & 0.0116 [.0104,.0130] & 22 & .052 / .039 & 2.7 / 5.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Pose: DUSt3R vs classical geometry}
+Is the small-baseline failure a limit of DUSt3R or of physics? We run SIFT~\cite{sift} with a ratio test,
+essential-matrix RANSAC~\cite{nister2004} and \texttt{recoverPose}, using GT intrinsics, on exactly the same pairs
+(Fig.~\ref{fig:main}E,F). Below 1\,cm \emph{both} fail to recover the translation direction (53\textdegree\ vs
+72\textdegree\ median error): with no baseline there is no translation to observe. From 1\,cm on, DUSt3R is better than
+the classical method in every bin (31\textdegree\ vs 51\textdegree\ at 1--3\,cm, 2.7\textdegree\ vs 5.1\textdegree\
+above 30\,cm), and its rotation error is lower in every real-pair bin (e.g.\ 1.26\textdegree\ vs 1.80\textdegree\ above
+30\,cm). For pure rotation the classical homography is more precise (0.03\textdegree\ vs 0.24\textdegree). Note that
+DUSt3R's translation direction is already good at 3--10\,cm (8\textdegree) while its depth gain there is only 9\% of
+the error: a small baseline helps pose before it helps depth.
+
+\subsection{Counterfactual second views}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/fig2_counterfactual.png}
+\caption{\textbf{Counterfactual second views} (300 pairs, three scenes; medians, 95\% CI). Left: depth error of $I$.
+Middle: view-1 confidence. Right: change in view-1 depth compared with the real $J$. Fake views give single-image
+depth; only the plausible-but-wrong zoomed crop hurts. Confidence drops for fakes but not for $J=I$.}
+\label{fig:cf}
+\end{figure*}
+
+Table~\ref{tab:cf} and Fig.~\ref{fig:cf} show what DUSt3R does when the second view carries no valid geometry.
+A mirrored copy, another room and a grey image all give about the same AbsRel as $I$ alone (0.061--0.063 vs 0.062):
+DUSt3R falls back to single-image depth. The zoomed crop is different. It looks like a real second view, but it implies
+wrong geometry (the zoom reads as forward motion), and DUSt3R uses it: the error rises to 0.082 (+33\% over
+$I$ alone, worse in 88\% of pairs). The real $J$ moves view-1 depth by only 0.7\% ($<$1\,cm) to 2.3\% ($>$30\,cm), a
+small change in shape that nonetheless reduces the error clearly at large baselines.
+
+Confidence separates obvious garbage from real views (1.0--2.2 vs 5.6), but \textbf{it does not separate ``no
+stereo'' from stereo}. With $J=I$, confidence is 5.77, as high as with the real $J$ (5.56), and this holds in each
+scene separately.
+
+\begin{table}[t]
+\centering\small
+\caption{Counterfactual second views (300 pairs; medians). ``Worse than $I$'': share of pairs with higher AbsRel than
+$\F(I,I)$.}
+\label{tab:cf}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+Second view & AbsRel of $I$ & Conf.\ (view 1) & Worse than $I$ \\
+\midrule
+real $J$         & 0.053 & 5.56 & -- \\
+$I$ itself       & 0.062 & 5.77 & -- \\
+mirrored $I$     & 0.062 & 2.23 & 42\% \\
+zoomed crop of $I$ & 0.082 & 1.88 & 88\% \\
+other scene      & 0.061 & 1.60 & 46\% \\
+grey image       & 0.063 & 1.04 & 55\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Does DUSt3R know when it is guessing?}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_does_dust3r_know_5scenes.png}
+\caption{\textbf{Does DUSt3R know?} \textbf{A}: ROC curves for detecting low-gain pairs ($G<0.0134$, 3{,}199 pairs, five scenes).
+\textbf{B}: mean confidence vs GT baseline (red = low gain): no relation. \textbf{C}: DUSt3R's own estimated motion
+tracks the GT baseline over three orders of magnitude.}
+\label{fig:know}
+\end{figure*}
+
+With $\tau=0.0134$, 2{,}386 of 3{,}199 real pairs (75\%) are low gain (pairs with a PnP failure or a pose jump are
+dropped). Table~\ref{tab:auroc} and Fig.~\ref{fig:know} give the results.
+
+\textbf{Confidence points the wrong way.} Pairs whose second view added nothing have \emph{higher} mean confidence
+(AUROC 0.32 for view 1, 0.30 for view 2), at every threshold and within every baseline bin (0.24--0.37). The
+confidence lost by adding $J$ carries little and inconsistent information (0.57 overall, 0.37--0.57 within bins).
+Rank correlations explain why. Confidence is nearly unrelated to baseline (Spearman 0.11) but does forecast accuracy
+($-0.43$ with AbsRel of $\F(I,J)$). Meanwhile the gain is larger when the single-view guess is bad ($+0.50$ with
+AbsRel of $\F(I,I)$). High-confidence pairs are those that are already good from one image, so they have little to
+gain. Confidence answers ``is this depth accurate?'', not ``did the second view contribute?''. Per scene, confidence
+points the wrong way in four of five scenes (0.24--0.40); heads is the exception (0.63).
+
+\textbf{Pose and pair order do carry the signal.} DUSt3R's own estimated motion detects low-gain pairs best (0.75),
+and it works in every scene (0.65--0.82). This is better than the GT baseline itself (0.70), because it also reflects
+what the network actually perceived. Pair-order agreement reaches 0.71, and it keeps working when the baseline is held
+roughly fixed (0.65--0.83 within bins), so it is not just a baseline proxy: when $(I,J)$ and $(J,I)$ agree closely,
+the second view was probably not used. It fails only in heads (0.43), the scene where confidence also behaves
+differently. The practical rule is to ignore confidence for the question ``is this real stereo?'' and to look at the
+estimated motion, and then at pair-order agreement.
+
+\begin{table}[t]
+\centering\small
+\caption{AUROC for detecting low-gain pairs (five scenes, 3{,}199 pairs, 95\% CI), and at other thresholds $\tau$.}
+\label{tab:auroc}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcc}
+\toprule
+Signal & $\tau=0.0134$ & $\tau$ = .005 / .01 / .02 \\
+\midrule
+Low mean conf., view 1   & 0.32 [0.30, 0.34] & 0.36 / 0.33 / 0.30 \\
+Low mean conf., view 2   & 0.30 [0.29, 0.32] & 0.35 / 0.31 / 0.28 \\
+Confidence drop          & 0.57 [0.54, 0.59] & 0.55 / 0.57 / 0.57 \\
+Pair-order agreement     & 0.71 [0.69, 0.73] & 0.66 / 0.70 / 0.74 \\
+Small estimated motion   & \textbf{0.75} [0.73, 0.76] & 0.73 / 0.74 / 0.77 \\
+\midrule
+\textit{GT baseline (reference)} & 0.70 [0.68, 0.72] & 0.69 / 0.70 / 0.74 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Open observation: large pure turns}\label{sec:turns}
+This section uses the first three scenes. The synthetic rotations of the main sweep have black borders, which
+DUSt3R sees. To remove them, we rotate $I$ by
+$-\theta/2$ and $+\theta/2$ to obtain views $A$ and $B$ ($B$ is $A$ turned by $\theta$, zero baseline). We cut both to
+the largest centred 4:3 window that is black-free in both images and recompute the GT depth of $A$ from the rendered
+depth. Table~\ref{tab:turns} shows the result. Up to 10\textdegree\ nothing changes. At 20--30\textdegree\ a small,
+significant gain appears that the borders had hidden: 0.0070 (12\% of the error) at 20\textdegree. With zero baseline
+this cannot be triangulation. At 30\textdegree\ the two windows hardly overlap, yet the gain is still positive.
+
+Controls narrow down what this is. At 20\textdegree, a \emph{mirrored} $B$ (same content, broken geometry) gives only
+0.0015 (not significant), so the effect needs a geometrically consistent view. At 30\textdegree\ DUSt3R largely
+rejects $B$ (confidence 1.4), and the mirrored $B$ gives the same gain (0.0035), which suggests a generic ``any
+different image'' effect. This generic effect also exists for full photos. In the counterfactual pairs, another room
+changes AbsRel by only $+0.0004$ [$-0.0003$, $+0.0013$] relative to $\F(I,I)$, and the mirrored $I$ by $+0.0012$
+[$+0.0004$, $+0.0018$]. $\F(I,I)$ is therefore a very slightly pessimistic reference, by about the size of the
+$\sim$0.001 ``gain'' of pure turns in Table~\ref{tab:gain}.
+
+On \emph{real} near-pure turns (732 pairs with baseline $<$2\,cm, sampled by rotation), median gains rise from 0.0006
+at 0--2\textdegree\ to 0.002--0.010 above 10\textdegree\ (Fig.~\ref{fig:turns}A). However, every cell above
+10\textdegree\ comes from only 4--14 independent moments of the videos. With a cluster bootstrap over these moments, all
+their CIs include zero, as does the rank correlation between rotation and gain ($+0.23$ [$-0.44$, $+0.66$] for
+$<$1\,cm). These pairs also have a worse single-view error (0.078--0.087 vs 0.058), which leaves more room for
+improvement. Our reading is that a large turn may add a little \emph{context}, by showing more of the room. That is at
+most about half of what 10--30\,cm of movement gives, it is not stereo, and the real-data trend is not significant.
+
+\begin{table}[t]
+\centering\small
+\caption{Black-free synthetic pure turns (60 pairs per angle; median gain, 95\% CI). ``Crop'': width of the common
+black-free window.}
+\label{tab:turns}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{rcccc}
+\toprule
+$\theta$ & Crop & Gain, turned $B$ & \% err & Gain, mirrored $B$ \\
+\midrule
+2\textdegree  & 96\% & $-$0.0002 [$-$.0008, .0003] & 0 & 0.0004 \\
+5\textdegree  & 89\% & 0.0003 [$-$.0009, .0010] & 1 & 0.0007 \\
+10\textdegree & 79\% & 0.0014 [.0007, .0029] & 3 & $-$0.0002 \\
+20\textdegree & 60\% & \textbf{0.0070} [.0033, .0107] & 12 & 0.0015 \\
+30\textdegree & 42\% & 0.0029 [.0010, .0066] & 7 & 0.0035 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/turns.png}
+\caption{\textbf{Large turns without moving.} A: real pairs with baseline $<$1\,cm and 1--2\,cm, binned by rotation
+(cluster-bootstrap CIs; ``mom.''\ = independent moments); dashed: real pairs moved 10--30\,cm. B: black-free synthetic
+turns, consistent vs mirrored second view.}
+\label{fig:turns}
+\end{figure}
+
+\subsection{In the wild: hand-held phone capture}\label{sec:phone}
+To test the findings outside 7-Scenes, we recorded three scenes with an iPhone 15 Pro (Stray Scanner app, 30\,fps,
+$1920\times1440$): a \emph{desk} (median depth 0.65\,m), a \emph{room} (1.39\,m) and a storage \emph{shelf}
+(1.12\,m). The phone provides LiDAR depth ($256\times192$, only high-confidence pixels used as GT) and ARKit camera
+poses in metres. We checked both before use on every recording. LiDAR depth edges lie 0.8--2.2\,px from RGB edges,
+closer than the rendered 7-Scenes depth, and DUSt3R's rotation agrees with ARKit to 0.15--0.33\textdegree\ (median).
+In each scene we made three 20-s recordings: \emph{turn} (rotate in place, 28--56\textdegree; the lens still moved
+up to 3--4\,cm), \emph{side} (23--44\,cm sideways, $\le$7\textdegree) and \emph{walk} (21--49\,cm forward,
+$\le$8\textdegree). From these we sampled 2{,}199 pairs (up to 60 per recording and baseline bin). PnP failed on 5
+pairs, all from the shelf turn and 73--82\textdegree\ apart. CIs use a cluster bootstrap over one-second segments of
+the videos.
+
+Parallax depends on baseline \emph{relative} to depth, and the phone scenes are closer than 7-Scenes (1.5\,m), so we
+compare all data on baseline divided by the median GT depth of $I$ (Table~\ref{tab:phone}, Fig.~\ref{fig:phone}).
+
+\begin{table}[t]
+\centering\small
+\caption{Stereo gain vs relative baseline (baseline / median depth of $I$): 7-Scenes (five scenes, 3{,}247 pairs)
+and the three iPhone LiDAR scenes (2{,}199 pairs). Share of the single-view error removed, with the median gain in
+brackets (in units of $10^{-3}$). Bottom row: median single-view AbsRel.}
+\label{tab:phone}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\toprule
+Rel.\ baseline & 7-Scenes & Desk & Room & Shelf \\
+\midrule
+$<$0.5\%   & 0\% (0.0) & 1\% (0.8) & 3\% (0.8) & 2\% (1.0) \\
+0.5--1.5\% & 3\% (2.1) & 13\% (9.7) & 13\% (2.3) & 5\% (2.9) \\
+1.5--5\%   & 7\% (4.0) & 22\% (12.1) & 4\% (2.0) & 12\% (6.2) \\
+5--15\%    & 14\% (7.0) & 35\% (25.3) & 20\% (3.6) & 45\% (26.5) \\
+$>$15\%    & 23\% (12.6) & 35\% (25.5) & 18\% (7.1) & 74\% (52.0) \\
+\midrule
+AbsRel $\F(I,I)$ & 0.055 & 0.069 & 0.025 & 0.057 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/parallax_compare_5scenes.pdf}
+\caption{\textbf{7-Scenes vs hand-held iPhone capture} on relative baseline. A: median gain (cluster-bootstrap 95\%
+CI). B: share of the single-view error removed. All four show no gain without parallax and a gain that grows with
+relative baseline; how much it grows depends on the scene.}
+\label{fig:phone}
+\end{figure}
+
+Four results stand out. (1)~\textbf{The pattern holds once baseline is measured relative to depth.} Without
+parallax ($<$0.5\%) no scene gains more than 3\% of its error, and in every scene the gain grows with relative
+baseline. Measured in cm, the desk showed a gain even below 1\,cm (0.0073, 11\% of the error), but at 0.65\,m, 1\,cm is
+already about 1.5\% of the depth.
+
+(2)~\textbf{How much the second view helps depends on the scene, not on the camera.} Above 15\% the share of the
+error removed ranges from 18\% (room) to 74\% (shelf), with 7-Scenes at 23\%. The desk alone had suggested that the
+phone gains 2--3$\times$ more than 7-Scenes; the room and the shelf rule out a simple phone-vs-Kinect explanation.
+The room is easy for single-image depth (AbsRel 0.025), so it has little to gain, as pumpkin in 7-Scenes. The same
+spread appears between 7-Scenes scenes (11--33\% above 30\,cm, \S\ref{sec:gain}).
+
+(3)~\textbf{A hand-held turn is not a pure rotation, and it helps only at close range.} While turning, the lens moved
+1--4\,cm (Spearman 0.85 between rotation and lens movement in the desk turn). At desk range this is real parallax, and
+DUSt3R uses it: pairs turned 10--20\textdegree\ gain 0.016, while frames that barely moved (0.09\,cm) gain nothing
+($-0.001$). In the room (about 0.7\% of depth per cm of lens movement) the turn gains only 0.002--0.004, and in the
+shelf the median gain is $-0.003$ to $+0.003$ in every rotation bin. When the room turn faces a cluttered corner,
+single-view AbsRel rises to 0.15 and the second view does not help at all.
+
+(4)~\textbf{The ``does it know'' results carry over} (Table~\ref{tab:phoneknow}). We score each scene separately,
+because the confidence level differs between scenes (median of $\F(I,I)$ 10.1 in the room vs 6.0 on the
+desk) and pooling would mix scene identity into the score. Mean confidence is uninformative or points the wrong way in
+all three scenes. Pair-order agreement and above all DUSt3R's own estimated motion detect low-gain pairs, as on 7-Scenes.
+
+\begin{table}[t]
+\centering\small
+\caption{AUROC for detecting low-gain pairs ($\tau=0.0134$) per phone scene (cluster-bootstrap 95\% CI for the motion
+signal). Low-gain pairs: desk 294/720, room 621/759, shelf 412/715.}
+\label{tab:phoneknow}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccc}
+\toprule
+Signal & Desk & Room & Shelf \\
+\midrule
+Low mean conf., view 1 & 0.46 & 0.18 & 0.31 \\
+Confidence drop        & 0.47 & 0.48 & 0.54 \\
+Pair-order agreement   & 0.66 & 0.89 & 0.61 \\
+Small estimated motion & 0.82 [.75,.87] & 0.75 [.57,.88] & 0.89 [.84,.93] \\
+\midrule
+\textit{GT baseline (reference)} & 0.83 & 0.73 & 0.89 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Discussion and Limitations}
+\textbf{What the results mean.} DUSt3R behaves like a single-image depth predictor that a second view corrects,
+by an amount that follows classical intuition. Parallax helps, and more baseline helps more. Rotation alone does
+not create parallax, and DUSt3R does not invent it. When the second view is invalid, the network usually falls back to
+single-image depth. The exception is a view that is plausible but wrong, which it accepts. For users this is mostly
+good news, but with two caveats. First, a good-looking two-view reconstruction from a camera that only turned is
+monocular depth, with monocular failure modes. Second, the network's confidence will not warn about this. The pose
+output (small estimated motion) and pair-order agreement do warn, and both are cheap to compute.
+
+\textbf{Whether vs how much.} Across eight scenes in two datasets, \emph{whether} the second view helps is predictable:
+it needs parallax, i.e.\ a baseline that is a noticeable fraction of the scene depth. \emph{How much} it helps is not:
+at the largest baselines the share of the error removed ranges from 11\% (pumpkin) to 74\% (phone shelf). Part of this
+is room to improve. Scenes that are easy for single-image depth (pumpkin, the phone room) gain least, and the gain
+grows with the single-view error. A single benchmark number for ``two-view benefit'' therefore says little about a
+new scene.
+
+\textbf{Limitations.} (1) Five indoor scenes of a single dataset (heads from one sequence, fire from two) and three
+phone scenes at 0.65--1.4\,m. Outdoor scenes, larger depth ranges and other models (e.g.\ VGGT) are untested. We bin
+by baseline in cm, but parallax depends on baseline relative to depth (\S\ref{sec:phone}). (2) The counterfactual
+views and the large-turn analysis (\S\ref{sec:turns}) use only the first three scenes. (3) The gain is measured on
+view-1 depth after median scaling, so errors in global scale are ignored. A second view might help scale more than
+shape. (4) The low-gain label depends on a threshold, although results are stable for $\tau$ between 0.005 and 0.02
+(and, on the first three scenes, at the 95th percentile of the black-free synthetic gains, 0.023). (5) Real
+small-baseline/large-rotation pairs are rare and correlated, so conclusions about large real turns are weak. (6) The
+black-free synthetic design couples angle with crop size and overlap. (7) GT depth is rendered from a fused mesh, so
+thin structures are slightly misaligned; the phone GT is low-resolution LiDAR restricted to confident pixels.
+
+%=====================================================================
+\section{Conclusion}
+We measured how much DUSt3R's depth comes from the second image. With zero or sub-centimetre baseline, the second view
+removes only 1--2\% of the error; with 30\,cm or more, 22\% over five 7-Scenes scenes. Turning the camera is not
+stereo, for DUSt3R as for classical geometry, although large turns may add a little context, and a hand-held turn
+helps only at close range, where the lens movement creates real parallax. Whether the second view helps follows
+parallax in every scene we tested, including three phone recordings; how much it helps depends on the scene. Fake
+second views leave depth at its single-image
+level unless they look plausible, in which case they make it worse. DUSt3R's confidence does not reveal whether the
+second view was used, but its own estimated motion and the agreement between the two pair orders do. These two signals
+give practitioners a simple check on whether a two-view reconstruction is really two-view.
+
+%=====================================================================
+{\small
+\begin{thebibliography}{99}\setlength{\itemsep}{0pt}
+\bibitem{dsacstar} E.~Brachmann and C.~Rother. Visual camera re-localization from RGB and RGB-D images using DSAC.
+\emph{IEEE TPAMI}, 44(9):5847--5865, 2022.
+\bibitem{efron1993} B.~Efron and R.~J.~Tibshirani. \emph{An Introduction to the Bootstrap}. Chapman \& Hall, 1993.
+\bibitem{eigen2014} D.~Eigen, C.~Puhrsch, and R.~Fergus. Depth map prediction from a single image using a
+multi-scale deep network. In \emph{NeurIPS}, 2014.
+\bibitem{guo2017} C.~Guo, G.~Pleiss, Y.~Sun, and K.~Q.~Weinberger. On calibration of modern neural networks. In
+\emph{ICML}, 2017.
+\bibitem{ha2016} H.~Ha, S.~Im, J.~Park, H.-G.~Jeon, and I.~S.~Kweon. High-quality depth from uncalibrated small
+motion clip. In \emph{CVPR}, 2016.
+\bibitem{hartley2004} R.~Hartley and A.~Zisserman. \emph{Multiple View Geometry in Computer Vision}. Cambridge
+University Press, 2nd edition, 2004.
+\bibitem{kendall2017} A.~Kendall and Y.~Gal. What uncertainties do we need in Bayesian deep learning for computer
+vision? In \emph{NeurIPS}, 2017.
+\bibitem{mast3r} V.~Leroy, Y.~Cabon, and J.~Revaud. Grounding image matching in 3D with MASt3R. In \emph{ECCV}, 2024.
+\bibitem{sift} D.~G.~Lowe. Distinctive image features from scale-invariant keypoints. \emph{IJCV}, 60(2):91--110,
+2004.
+\bibitem{nister2004} D.~Nist\'er. An efficient solution to the five-point relative pose problem. \emph{IEEE TPAMI},
+26(6):756--770, 2004.
+\bibitem{midas} R.~Ranftl, K.~Lasinger, D.~Hafner, K.~Schindler, and V.~Koltun. Towards robust monocular depth
+estimation: Mixing datasets for zero-shot cross-dataset transfer. \emph{IEEE TPAMI}, 44(3):1623--1637, 2022.
+\bibitem{shotton2013} J.~Shotton, B.~Glocker, C.~Zach, S.~Izadi, A.~Criminisi, and A.~Fitzgibbon. Scene coordinate
+regression forests for camera relocalization in RGB-D images. In \emph{CVPR}, 2013.
+\bibitem{sqpnp} G.~Terzakis and M.~Lourakis. A consistently fast and globally optimal solution to the
+perspective-n-point problem. In \emph{ECCV}, 2020.
+\bibitem{umeyama1991} S.~Umeyama. Least-squares estimation of transformation parameters between two point patterns.
+\emph{IEEE TPAMI}, 13(4):376--380, 1991.
+\bibitem{vggt} J.~Wang, M.~Chen, N.~Karaev, A.~Vedaldi, C.~Rupprecht, and D.~Novotny. VGGT: Visual geometry
+grounded transformer. In \emph{CVPR}, 2025.
+\bibitem{dust3r} S.~Wang, V.~Leroy, Y.~Cabon, B.~Chidlovskii, and J.~Revaud. DUSt3R: Geometric 3D vision made easy.
+In \emph{CVPR}, 2024.
+\bibitem{depthanything} L.~Yang, B.~Kang, Z.~Huang, X.~Xu, J.~Feng, and H.~Zhao. Depth Anything: Unleashing the
+power of large-scale unlabeled data. In \emph{CVPR}, 2024.
+\bibitem{yu2014} F.~Yu and D.~Gallup. 3D reconstruction from accidental motion. In \emph{CVPR}, 2014.
+\end{thebibliography}
+}
+
+\end{document}

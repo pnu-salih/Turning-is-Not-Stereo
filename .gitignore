@@ -1,0 +1,36 @@
+# Large or third-party material: not in the repository (see README "Rebuild the local data")
+checkpoints/
+third_party/
+data/7scenes/
+data/7scenes_rendered_depth/
+data/downloads/
+*.pth
+*.tar.gz
+*.zip
+
+# Local backups and caches
+outputs/S4/results_backup_before_keyfix.csv
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Never commit secrets or local agent settings
+.env
+*.key
+.claude/settings.local.json
+# phone recordings (large); keep the guide
+data/phone/*/
+
+# LaTeX build output (rebuild from paper/main.tex)
+paper/main.pdf
+paper/main.log
+paper/main.synctex.gz
+
+# Private: kept on this PC only, not in the repository
+CLAUDE.md
+HANDOFF.md
+TODO_STUDENT.md
+PRIOR_WORK.md
+reference/
+outputs/phone_check/*/alignment.png
+outputs/phone/results_before_rowfix.csv

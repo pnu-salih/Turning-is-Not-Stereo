@@ -1,0 +1,88 @@
+ scene  seq  n_frames  n_bad_pose  contiguous
+ chess    1      1000           0        True
+ chess    2      1000           0        True
+ chess    3      1000           0        True
+ chess    4      1000           0        True
+ chess    5      1000           0        True
+ chess    6      1000           0        True
+ heads    1      1000           0        True
+ heads    2      1000           0        True
+office    1      1000           0        True
+office    2      1000           0        True
+office    3      1000           0        True
+office    4      1000           0        True
+office    5      1000           0        True
+office    6      1000           0        True
+office    7      1000           0        True
+office    8      1000           0        True
+office    9      1000           0        True
+office   10      1000           0        True
+
+all pairs: 1,047,060
+
+pairs per baseline bin (cm):
+bbin      0-1    1-3    3-10   10-30     >30      All
+scene                                                
+chess    4489  14146   49085  119729  161571   349020
+heads    2084   5868   20562   59939   27887   116340
+office   8802  28962   96613  220356  226967   581700
+All     15375  48976  166260  400024  416425  1047060
+
+% per scene:
+bbin    0-1  1-3  3-10  10-30   >30
+scene                              
+chess   1.3  4.1  14.1   34.3  46.3
+heads   1.8  5.0  17.7   51.5  24.0
+office  1.5  5.0  16.6   37.9  39.0
+
+baseline x rotation:
+rbin     0-2     2-5    5-10   10-20     >20      All
+bbin                                                 
+0-1    10564    4237     417     132      25    15375
+1-3    19690   20270    5580    2396    1040    48976
+3-10   16887   60117   44150   28968   16138   166260
+10-30   5637   53018  101348  129605  110416   400024
+>30     1306   18468   67624  136769  192258   416425
+All    54084  156110  219119  297870  319877  1047060
+
+median gap per baseline bin:
+bbin
+0-1       1.0
+1-3       3.0
+3-10     10.0
+10-30    25.0
+>30      44.0
+
+baseline quantiles per scene (cm):
+         0.1    0.5    0.9
+scene                     
+chess   5.32  27.57  67.10
+heads   4.24  19.68  37.74
+office  4.43  23.26  59.70
+
+near-pure rotation:
+{
+ "baseline<1cm & rot>=2deg": 4811,
+ "baseline<1cm & rot>=5deg": 574,
+ "baseline<1cm & rot>=10deg": 157,
+ "baseline<2cm & rot>=2deg": 17140,
+ "baseline<2cm & rot>=5deg": 3618,
+ "baseline<2cm & rot>=10deg": 1235
+}
+
+SAMPLE (2000 pairs, seed 0):
+rbin   0-2  2-5  5-10  10-20  >20   All
+bbin                                   
+0-1     94   94    94     93   25   400
+1-3     80   80    80     80   80   400
+3-10    80   80    80     80   80   400
+10-30   80   80    80     80   80   400
+>30     80   80    80     80   80   400
+All    414  414   414    413  345  2000
+
+bbin    0-1  1-3  3-10  10-30  >30   All
+scene                                   
+chess   117  161   135    147  148   708
+heads    62   81   134    110  108   495
+office  221  158   131    143  144   797
+All     400  400   400    400  400  2000

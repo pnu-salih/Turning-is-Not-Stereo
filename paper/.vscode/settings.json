@@ -1,0 +1,19 @@
+{
+  // Local "Overleaf": LaTeX Workshop + Tectonic (conda env `tex`).
+  // Same as ../.vscode/settings.json; this copy applies when only the paper/ folder is open.
+  "latex-workshop.latex.tools": [
+    {
+      "name": "tectonic",
+      "command": "C:/Users/xrlab/miniconda3/envs/tex/Library/bin/tectonic.exe",
+      "args": ["--synctex", "--keep-logs", "%DOCFILE%.tex"]
+    }
+  ],
+  "latex-workshop.latex.recipes": [
+    { "name": "tectonic", "tools": ["tectonic"] }
+  ],
+  "latex-workshop.latex.recipe.default": "first",
+  "latex-workshop.latex.autoBuild.run": "onSave",
+  "latex-workshop.view.pdf.viewer": "tab",
+  "latex-workshop.latex.autoClean.run": "never",
+  "latex-workshop.linting.chktex.enabled": false
+}

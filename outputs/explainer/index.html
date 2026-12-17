@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turning Is Not Stereo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friend explaining a project over coffee, plain words, honest about what is not done
+   IDEA: a survey map / field notebook: where the camera stood, where it looked
+   PICTURE: top-down diagram, turning on the spot vs stepping sideways, with sight lines to one object
+   COLOUR and TYPE: survey map card (sea, land, contour brown, magenta route), Overpass
+   LAYOUT: map band on top, then numbered field notes with the real figures, full width */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e6eef0);--soft:light-dark(#4a5a63,#9fb3ba);
+--sea:light-dark(#bfe3ee,#123544);--brown:light-dark(#a8551b,#e08a4c);--mag:light-dark(#d6127e,#ff4fa8);
+--line:light-dark(#d9d6c4,#24404d);--card:light-dark(#ffffff,#102630)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Overpass,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--sea)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center}
+h1{font-weight:800;font-size:clamp(32px,4.6vw,52px);line-height:1.05;margin:0 0 16px;text-wrap:balance}
+h2{font-weight:800;font-size:28px;line-height:1.15;margin:0 0 10px;text-wrap:balance}
+h3{font-size:19px;margin:26px 0 6px}
+p{max-width:68ch;margin:0 0 14px}
+.lead{font-size:19px}
+.soft{color:var(--soft);font-size:15px}
+svg.map{width:100%;height:auto;display:block}
+svg text{font-family:Overpass,sans-serif;fill:var(--ink)}
+.note{border-top:2px solid var(--line)}
+.tag{display:inline-block;color:var(--brown);font-weight:800;font-size:15px;margin-bottom:4px}
+figure{margin:18px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px}
+figure img{width:100%;height:auto;display:block;border-radius:3px}
+figcaption{font-size:15px;color:var(--soft);padding:8px 4px 2px;max-width:none}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.num{display:flex;flex-wrap:wrap;gap:12px 28px;margin:14px 0}
+.num div{border-left:3px solid var(--mag);padding-left:12px}
+.num b{display:block;font-size:30px;font-weight:800;line-height:1.1;white-space:nowrap}
+.num span{font-size:14px;color:var(--soft)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+.scroll{overflow-x:auto}
+.toc{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px;margin-top:18px}
+.toc a{color:var(--ink);text-decoration-color:var(--mag);text-underline-offset:3px}
+code{font-size:14px;overflow-wrap:anywhere}
+@media(max-width:820px){.hero .wrap,.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<section class="band hero"><div class="wrap">
+  <div>
+    <h1>Does turning your head give a computer 3D vision?</h1>
+    <p class="lead">DUSt3R is an AI model that takes two photos and builds a 3D model of the scene. Your two eyes see depth because they sit a few centimetres apart. If the camera only <em>turns</em> between the photos, there is no such offset, so the second photo carries no new depth information.</p>
+    <p class="lead">This project asks: when DUSt3R gets such a pair, does the second photo really help, or is it just guessing depth from one image? And does it know when it is guessing?</p>
+    <nav class="toc"><a href="#measure">How we measure</a><a href="#s1">1. Setup check</a><a href="#s2">2. Choosing photo pairs</a><a href="#s3">3. First measurements</a><a href="#found">4. Results</a><a href="#s7">5. Fake second photos</a><a href="#s8">6. Does DUSt3R know?</a><a href="#turns">Extra: big turns</a><a href="#next">Where it stands</a></nav>
+  </div>
+  <svg class="map" viewBox="0 0 560 400" role="img" aria-label="Top-down sketch. Left: a camera turning on the spot sees a cup and a wall along the same line from both views. Right: a camera stepping sideways sees the cup against different parts of the wall.">
+    <defs>
+      <g id="cam"><rect x="-13" y="-10" width="26" height="20" rx="3" fill="var(--ink)"/><path d="M-7 -10 L0 -22 L7 -10 Z" fill="var(--ink)"/></g>
+    </defs>
+    <rect x="0" y="0" width="560" height="400" rx="8" fill="var(--bg)"/>
+    <g stroke="var(--line)" stroke-width="1"><path d="M0 100 H560 M0 200 H560 M0 300 H560 M140 0 V400 M280 0 V400 M420 0 V400"/></g>
+    <!-- wall -->
+    <rect x="20" y="34" width="520" height="12" fill="var(--brown)" opacity=".85"/>
+    <text x="28" y="26" font-size="13">wall (far)</text>
+    <!-- left: turning -->
+    <text x="140" y="384" font-size="16" font-weight="800" text-anchor="middle">Turn on the spot</text>
+    <circle cx="140" cy="150" r="13" fill="var(--mag)"/><text x="158" y="146" font-size="13">cup (near)</text>
+    <line x1="140" y1="300" x2="140" y2="46" stroke="var(--mag)" stroke-width="2.5" stroke-dasharray="6 5"/>
+    <g transform="translate(140 300) rotate(-22)"><use href="#cam"/></g>
+    <g transform="translate(140 300) rotate(22)"><use href="#cam" opacity=".55"/></g>
+    <path d="M118 262 A44 44 0 0 1 162 262" fill="none" stroke="var(--ink)" stroke-width="2"/>
+    <text x="140" y="336" font-size="13" text-anchor="middle">same spot, two directions</text>
+    <text x="140" y="356" font-size="13" text-anchor="middle" fill="var(--soft)">cup stays on the same wall spot</text>
+    <!-- right: stepping -->
+    <text x="420" y="384" font-size="16" font-weight="800" text-anchor="middle">Step sideways</text>
+    <circle cx="420" cy="150" r="13" fill="var(--mag)"/><text x="438" y="146" font-size="13">cup</text>
+    <g transform="translate(360 300)"><use href="#cam"/></g>
+    <g transform="translate(480 300)"><use href="#cam" opacity=".55"/></g>
+    <line x1="360" y1="288" x2="472" y2="46" stroke="var(--mag)" stroke-width="2.5" stroke-dasharray="6 5"/>
+    <line x1="480" y1="288" x2="368" y2="46" stroke="var(--mag)" stroke-width="2.5" stroke-dasharray="6 5" opacity=".6"/>
+    <path d="M372 318 H468 M460 312 L468 318 L460 324" fill="none" stroke="var(--ink)" stroke-width="2"/>
+    <text x="420" y="336" font-size="13" text-anchor="middle">baseline = how far it moved</text>
+    <text x="420" y="356" font-size="13" text-anchor="middle" fill="var(--soft)">cup jumps across the wall → depth</text>
+    <circle cx="472" cy="40" r="5" fill="var(--ink)"/><circle cx="368" cy="40" r="5" fill="var(--ink)" opacity=".6"/>
+  </svg>
+</div></section>
+
+<section class="band" id="measure"><div class="wrap">
+  <h2>How we measure it: "stereo gain"</h2>
+  <p>We use a public dataset, Microsoft 7-Scenes: videos filmed with a hand-held camera in rooms (a chess table, an office, a desk with heads), where the true depth of every pixel and the exact camera position of every frame are known.</p>
+  <p><b>What DUSt3R sees and what it doesn't:</b> DUSt3R only ever gets the two photos. The true depth and true camera positions are kept aside and used only afterwards, to grade its answer, like an answer key.</p>
+  <p>For a photo <b>I</b> we ask DUSt3R for its depth twice: once with I paired with itself, <b>F(I, I)</b>, which is just guessing from one image, and once with a real second photo, <b>F(I, J)</b>. We compare both to the true depth (AbsRel = average relative error; 0.10 means 10% off). <b>Stereo gain</b> = error alone − error with J. Near zero means the second photo added nothing.</p>
+  <figure><img src="gain_example.png" alt="Image I and J, true depth, DUSt3R depth alone and with J, and error maps"><figcaption>One real example (chess, camera moved 10 cm). Alone, DUSt3R puts the back wall much too far away (bright error map). With the second photo the error drops from 0.34 to 0.14. This pair is a dramatic case; most gains are small.</figcaption></figure>
+</div></section>
+
+<section class="band note" id="s1"><div class="wrap">
+  <span class="tag">Session 1, done</span>
+  <h2>Setup check: is our "true depth" actually true?</h2>
+  <p>The model, code and GPU from our earlier project all still work: one pair takes 0.17 s on the RTX 4080.</p>
+  <p>The dataset's raw depth comes from a separate depth camera that was never calibrated to the colour camera, so its depth is shifted relative to the photo. Researchers later released depth <em>rendered</em> from a 3D scan of each room, lined up with the photos. We drew depth edges on top of the photos to check.</p>
+  <figure><img src="alignment.png" alt="Depth edges drawn on three photos: green rendered depth lines up, red raw depth is shifted"><figcaption>Green: rendered depth edges sit on the monitors, chairs and table. Red: raw sensor depth is off by 10–20 pixels. We use rendered depth only.</figcaption></figure>
+  <p><b>How to read it:</b> an "edge" in a depth map is where depth jumps, e.g. from a monitor to the wall behind it. Those jumps should sit exactly on the object outlines in the photo. We drew the depth edges as lines on the photo. Green (rendered depth) is on average 2–3 px from the photo's own edges; red (raw sensor depth) about 5 px, and lines up best only after shifting it by up to 18 px. <b>Why it matters:</b> if the answer key is shifted, a perfect DUSt3R answer would still be graded as wrong along every object edge. So this check decides which depth we can trust as ground truth.</p>
+  <div class="num"><div><b>0.063</b><span>DUSt3R error from one photo (median of 5)</span></div><div><b>420 px</b><span>true camera focal length at our image size</span></div></div>
+  <p class="soft">DUSt3R cannot know the true size of a room from photos, so before comparing we rescale its depth to match the truth (one number per image). A 6% error from a single photo is normal for this kind of model.</p>
+</div></section>
+
+<section class="band note" id="s2"><div class="wrap">
+  <span class="tag">Session 2, done</span>
+  <h2>Choosing photo pairs: real "head turns" are rare</h2>
+  <p>We took 3 rooms (chess, heads, office; 18 videos of 1000 frames) and for every pair of frames up to 60 apart computed how far the camera moved (baseline) and how much it turned (rotation). That is 1,047,060 pairs.</p>
+  <figure><img src="baseline_distribution.png" alt="Histograms of baseline per scene, baseline vs rotation heat map, baseline vs frame gap"><figcaption>Left: most pairs moved 10–100 cm. Middle: when people turn the camera they also move it, so "big turn, no move" (top left corner) is nearly empty. Right: frames further apart are not reliably further apart in space.</figcaption></figure>
+  <div class="scroll"><table>
+    <tr><th>Camera moved</th><th>&lt; 1 cm</th><th>1–3 cm</th><th>3–10 cm</th><th>10–30 cm</th><th>&gt; 30 cm</th></tr>
+    <tr><td>Share of all pairs</td><td>1.5%</td><td>4.7%</td><td>15.9%</td><td>38.2%</td><td>39.8%</td></tr>
+  </table></div>
+  <p>Less than 1 cm of movement <em>and</em> at least 10° of turning: only 157 pairs out of a million, from about five moments where someone turned and came back.</p>
+  <h3>Fix: make perfect head turns ourselves</h3>
+  <p>If a camera only turns, the second photo is exactly a warped copy of the first (a known formula from camera geometry), so we can compute it from one frame. Black areas are parts the first photo never saw. The true depth of the first photo stays the same.</p>
+  <figure><img src="pair_types.png" alt="Three pairs: real turn on the spot, real sideways walk, synthetic 20 degree turn"><figcaption>The three kinds of pairs we test. The real "turned on the spot" pair is one of the rare ones (1 cm, 30°).</figcaption></figure>
+  <figure><img src="synth_rot_examples.png" alt="One photo turned left/right and up/down by 5, 15 and 30 degrees"><figcaption>Synthetic turns of 5°, 15° and 30°. Check: DUSt3R recovers the turn we applied to within 0.2–0.5°, and sees almost no camera movement, so it reads these as true head turns.</figcaption></figure>
+  <div class="num"><div><b>2000</b><span>real pairs, balanced over 5 distance bins</span></div><div><b>300</b><span>synthetic turns, 2–30°</span></div></div>
+  <p><b>Which pairs are used?</b> The 1.5% in the table is how common tiny movements are in the videos, not how many pairs we test. We pick about <b>400 real pairs from every distance group</b>, so tiny movements get as many pairs as big ones. The 300 synthetic turns are an extra group on top. (Later we found ground-truth depth exists only for the training videos, so pairs from the other videos were swapped for similar ones: 1974 real pairs in the end.)</p>
+  <h3>Do the black areas spoil the synthetic turns? (extra check)</h3>
+  <p>The black parts of J could confuse DUSt3R. To remove them, we made the turn twice as "half turns": view A = the photo turned left by half the angle, view B = turned right by half. Then we cut both to the same centre window that has no black pixels in either. B is still A turned by the full angle, with zero camera movement. The true depth was recomputed for A.</p>
+  <figure><img src="clean_synth_examples.png" alt="Original photo, view A, view B without black borders, and the true depth of A"><figcaption>Black-free pure turns of 20° and 30°: original photo, view A, view B, and the recomputed true depth of A.</figcaption></figure>
+  <div class="scroll"><table>
+    <tr><th>Turn</th><th>2°</th><th>5°</th><th>10°</th><th>20°</th><th>30°</th></tr>
+    <tr><td>Gain, with black borders</td><td>+0.0005</td><td>−0.0001</td><td>+0.0017</td><td>+0.0020</td><td>−0.0011</td></tr>
+    <tr><td>Gain, black-free</td><td>−0.0002</td><td>+0.0003</td><td>+0.0014</td><td><b>+0.0070</b></td><td>+0.0029</td></tr>
+    <tr><td>Black-free: error removed</td><td>0%</td><td>1%</td><td>3%</td><td><b>12%</b></td><td>7%</td></tr>
+  </table></div>
+  <p><b>What changed:</b> up to 10° nothing; the black areas did not matter. At 20–30° the black-free version shows a small real gain (12% at 20°) that the black borders had hidden. This cannot be stereo: there is no camera movement. At 30° the two windows barely share any content, and there is still a little gain. So the second photo helps here by <em>showing more of the room</em> (context), not through geometry. A big turn gives about half of what 10–30 cm of real movement gives (21%). The few real "turn on the spot" pairs (20 pairs, ≥ 20°, &lt; 1 cm) agree: +0.008. The overall result for pure turns is unchanged (+0.0011 either way).</p>
+</div></section>
+
+<section class="band note" id="s3"><div class="wrap">
+  <span class="tag">Session 3, done</span>
+  <h2>First measurements</h2>
+  <p>The measurement code now runs DUSt3R four ways per pair (I alone, J alone, I with J, J with I) in 0.54 s. A test on 30 chess pairs gives a first look. This is too few pairs for a conclusion.</p>
+  <figure><img src="gain_preview.png" alt="Scatter of stereo gain vs baseline for 20 real and 10 synthetic pairs"><figcaption>Each blue dot is one real pair, each cross one synthetic turn. The x-axis is logarithmic: 1, 10 and 100 cm are equally spaced. Under ~3 cm of movement, and for the synthetic turns, the gain sits at zero. With more movement it is mostly positive. The one big win (+0.198, the triangle, off the chart) is the example at the top, where the single-photo guess had failed.</figcaption></figure>
+  <p><b>Why gains look small:</b> gain is measured in error units. The typical single-photo error is about 0.06, so a gain of 0.02 means about a third of the error removed. Below: the same measure for all pairs of the final run, as a percentage.</p>
+</div></section>
+
+<section class="band note" id="found"><div class="wrap">
+  <span class="tag">Sessions 4–6, all three rooms</span>
+  <h2>The result: the second photo only helps once the camera has moved</h2>
+  <p>1956 real pairs from three rooms (chess, heads, office), about 400 per movement group, plus 300 synthetic pure turns. Each dot is the middle value (median) of a group; the bar shows how sure we are of it (95% interval). Grey column = synthetic pure turns.</p>
+  <figure><img src="main_figure_all.png" alt="Six panels: stereo gain, gain by rotation, depth error, confidence, translation and rotation errors vs camera baseline, all three rooms"><figcaption>A: the gain is about +0.001 for pure turns and under 1 cm, and climbs steadily to +0.015 above 30 cm. C: with a second photo taken more than 30 cm away, the depth error drops from 0.055 to 0.041 (28% better). B: at the same movement, turning more does not help. D: DUSt3R's confidence does not follow the movement at all. E, F: camera motion recovered by DUSt3R (blue) vs a classical method (red/green).</figcaption></figure>
+  <div class="num"><div><b>2%</b><span>error removed by the 2nd photo under 1 cm</span></div><div><b>10%</b><span>at 3–10 cm</span></div><div><b>28%</b><span>above 30 cm</span></div></div>
+  <p>All three rooms show the same order. The office gains least (we have not checked why).</p>
+  <figure><img src="gain_all_scatter.png" alt="Every pair as a dot: depth error removed by the second photo vs camera movement, with the median of each group"><figcaption>The same result, one dot per pair, as "% of depth error removed". Single pairs scatter a lot (some even get worse), but the middle of each group climbs: 2% for pure turns and under 1 cm, 5%, 9%, 21%, 28% above 30 cm.</figcaption></figure>
+  <h3>Panels E and F: a second, separate question</h3>
+  <p>Apart from depth, two photos also tell you how the camera moved between them. That motion has two parts, and E and F grade them separately. Both y-axes are "error in degrees", but of different things:</p>
+  <ul>
+    <li><b>E: which way did the camera travel?</b> (left, forward, …) The arrow from camera 1 to camera 2. If the camera moved 2 mm, that arrow is so short that its direction is pure noise; at 30 cm it is easy to point. So the error <em>falls</em> with movement: 54° → 2.6° for DUSt3R.</li>
+    <li><b>F: how much did the camera turn?</b> Turning is visible in any pair, even with no movement, so this error is small everywhere (under 1.5° for DUSt3R). It <em>rises</em> a little with big movements, because the photos then look more different and share less.</li>
+  </ul>
+  <p>Blue = DUSt3R. Red = a classic method (match SIFT feature points, solve the geometry with an "essential matrix"). Green = a classic method that <em>assumes the camera only turned</em> (a "homography"): perfect for pure turns, worse and worse the more the camera really moved, as expected.</p>
+  <h3>Is it DUSt3R's fault, or physics?</h3>
+  <p>A classic, non-AI method (match SIFT features, solve the geometry) on exactly the same pairs also cannot tell which way the camera moved under 1 cm (75° error; DUSt3R 54°): that is a physical limit. From 1 cm on DUSt3R is clearly better (e.g. 29° vs 53° at 1–3 cm, 2.6° vs 6.1° above 30 cm). Only for pure turns is the classic method more precise (0.03° vs 0.25°).</p>
+  <p><b>So what is the point, if physics already says a turn gives no depth?</b> Physics says you can't <em>triangulate</em> without movement. But DUSt3R is a learned network that never triangulates explicitly. A second photo could still help it in other ways (more context, seeing around objects), and nobody had measured whether it behaves as physics predicts. We now know: (1) it does: a turn gives almost nothing, it is guessing from one photo; (2) where the help starts: from a few cm, clearly from 10 cm; (3) it does not warn you (below). The classic method is a control: when DUSt3R fails, it tells us whether DUSt3R is weak or the task is impossible.</p>
+</div></section>
+
+<section class="band note" id="s7"><div class="wrap">
+  <span class="tag">Session 7, all three rooms</span>
+  <h2>Fake second photos: does DUSt3R notice?</h2>
+  <p>We kept photo I and gave DUSt3R a second photo with no real geometry: I itself, I mirrored, a zoomed crop of I, a photo of another room, or plain grey. 300 pairs from the three rooms.</p>
+  <figure><img src="s7_summary_all.png" alt="Thumbnails of the six second views, then bars of depth error, confidence and depth change for each"><figcaption>Every fake is worse than the real second photo (0.053). Mirror, other room and grey are as good as no second photo (0.061–0.063 vs 0.062): DUSt3R falls back to guessing from one image. The zoomed crop is the only harmful one (0.082): it looks like a real second view but implies wrong geometry, and DUSt3R believes it.</figcaption></figure>
+  <p><b>What "confidence" is:</b> for every pixel DUSt3R also outputs a number from 1 upward. It was trained to make this number high where its 3D answer will be accurate and low where it expects to be wrong (training punishes errors more where confidence is high, and also punishes low confidence). So confidence is DUSt3R's own <em>forecast of its error</em>. We average it over photo I. Typical values here are 5–6 for real pairs, 1–2 for fakes; the level differs by room (office ~7.5, heads ~4.3), so compare only within the same setting.</p>
+  <p><b>Result:</b> for obvious fakes DUSt3R drops its confidence from about 5.6 to 1–2: it notices garbage. But when the second photo is just I again, confidence stays at 5.8, as high as with a real photo, in all three rooms. That is not exactly wrong: its single-photo depth is decent, so a low error forecast is fair. But it means confidence says <em>how good</em> the depth is likely to be, not <em>where it came from</em> (geometry or a guess).</p>
+</div></section>
+
+<section class="band note" id="s8"><div class="wrap">
+  <span class="tag">Session 8</span>
+  <h2>Does DUSt3R know when it is only guessing?</h2>
+  <p>We call a pair "low gain" when the second photo helped less than it does by chance for a pure turn (gain below 0.013; 69% of real pairs). With the black-free turns the cut-off would be 0.023; at 0.02 the results are the same (confidence 0.32, swap 0.70, movement 0.77). Then we ask: can a number DUSt3R gives us pick out those pairs? The score is AUROC: 0.5 = coin flip, 1.0 = perfect, below 0.5 = it points the wrong way.</p>
+  <figure><img src="s8_all.png" alt="ROC curves of five signals, then confidence and DUSt3R's estimated motion plotted against the true camera movement"><figcaption>A: how well each signal finds low-gain pairs. B: confidence vs true movement, no pattern (red = low gain). C: the camera movement DUSt3R itself estimates follows the true movement closely.</figcaption></figure>
+  <p><b>The six lines in panel A</b> are six candidate warning signs, each tested on the same question ("did this pair get real help from the 2nd photo?"):</p>
+  <ol>
+    <li><b>Blue, confidence of photo I</b> (low = suspicious): 0.36, backwards.</li>
+    <li><b>Orange, confidence of photo J</b> (low = suspicious): 0.33, backwards.</li>
+    <li><b>Green, confidence drop</b>: how much I's confidence falls when J is added, compared with I alone: 0.52, a coin flip.</li>
+    <li><b>Red, photo-swap agreement</b>: run (I, J) and (J, I); if the two 3D answers agree almost perfectly, suspect the 2nd photo was not used: 0.67, useful.</li>
+    <li><b>Purple, DUSt3R's own estimate of camera movement</b> (small = suspicious): 0.76, the best.</li>
+    <li><b>Brown dashed, the true camera movement</b>: not available in practice; a reference for "how well could you do if you just knew the movement" (0.73). DUSt3R's own estimate does as well.</li>
+  </ol>
+  <p><b>Panel B, why confidence fails:</b> each dot is a pair; red (no real help) and blue (helped) are mixed at every height. Two reasons, both measured: (a) confidence does not react to camera movement at all (correlation 0.06), it mostly varies with the room and the content; (b) it does track how accurate the depth is (higher confidence, lower error). Pairs where the single-photo guess is already good have high confidence <em>and</em> little room to improve, so they land in "no real help". That is why confidence even points slightly the wrong way.</p>
+  <p><b>Panel C:</b> y = how far DUSt3R itself thinks the camera moved (relative to the room's depth). The dots form a clean diagonal: it knows how far the camera moved. The red dots gather bottom-left, so "small estimated movement" is a usable warning.</p>
+  <div class="num"><div><b>0.36</b><span>confidence: points the wrong way</span></div><div><b>0.67</b><span>agreement when photo order is swapped</span></div><div><b>0.76</b><span>DUSt3R's own estimated motion</span></div></div>
+  <p><b>Confidence is no help</b>: when the second photo adds nothing, DUSt3R is slightly <em>more</em> confident. What does work: the camera movement DUSt3R itself estimates (it knows it barely moved, even if its confidence does not say so), and whether its answer stays the same when the two photos are swapped. The swap test still works when we compare only pairs with similar movement, so it is not just measuring movement again.</p>
+</div></section>
+
+<section class="band note" id="turns"><div class="wrap">
+  <span class="tag">Extra check</span>
+  <h2>Open observation: can a big turn add a little?</h2>
+  <p>The black-free synthetic turns showed a small gain at 20° (12% of the error). Is this something DUSt3R gets from turning alone? Two tests:</p>
+  <figure><img src="turns.png" alt="Left: gain vs turn angle for real pairs that barely moved, with wide error bars at big turns. Right: synthetic turns, turned view vs mirrored view"><figcaption>A: 732 real pairs that moved less than 2 cm, sorted by how much the camera turned. Bars: 95% interval. "mom." = how many separate moments of the videos the pairs come from. B: synthetic black-free turns; the real turned view vs the same view mirrored (same content, broken geometry).</figcaption></figure>
+  <ul>
+    <li><b>Real photos:</b> the middle values creep up with turning (to about 5–12% of the error above 10°), but those groups come from only 4–14 moments in the videos, and every interval includes zero. Not proven.</li>
+    <li><b>Synthetic:</b> at 20° the gain is real but needs a geometrically consistent view (mirrored: almost nothing). At 30° DUSt3R mostly ignores the second view, and any different image gives the same tiny +0.003.</li>
+    <li><b>A side discovery:</b> any different second image (another room, mirrored copy) is worth about ±0.001 compared with pairing a photo with itself. That is exactly the size of the "gain" we see for pure turns, so that tiny gain is not stereo either.</li>
+  </ul>
+  <p><b>Reading:</b> a big turn may add a little context (at most about half of what 10–30 cm of movement gives). It is not stereo, and it is not "thinking": DUSt3R already guesses depth from one photo using patterns it learned, and a second view of more of the room can feed those patterns. The main result stands.</p>
+</div></section>
+
+<section class="band note" id="next"><div class="wrap">
+  <h2>Where it stands</h2>
+  <p>All planned sessions are done and the numbers are frozen. In one sentence: <b>turning your head gives DUSt3R almost no stereo (a big turn only adds a little context), and DUSt3R's confidence will not tell you; its own motion estimate and a photo-swap check will.</b> Next is writing the paper. Optional: the same test on phone videos.</p>
+  <p class="soft">All numbers on this page were computed in this project; the plots are the actual output files. Depth ground truth exists only for the training sequences of 7-Scenes, so pairs come from those.</p>
+</div></section>
+
+</body>
+</html>

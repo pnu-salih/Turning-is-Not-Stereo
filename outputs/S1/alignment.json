@@ -1,0 +1,83 @@
+[
+ {
+  "frame": 4,
+  "rgb_hw": [
+   384,
+   512
+  ],
+  "rendered": {
+   "valid_frac": 0.7301839192708334,
+   "n_edge_px": 3081,
+   "chamfer_px": 2.2473957538604736,
+   "best_shift": {
+    "chamfer": 1.8960179090499878,
+    "dx": -2,
+    "dy": -1
+   }
+  },
+  "raw": {
+   "valid_frac": 0.7695719401041666,
+   "n_edge_px": 1821,
+   "chamfer_px": 5.158108711242676,
+   "best_shift": {
+    "chamfer": 3.898318290710449,
+    "dx": -18,
+    "dy": -14
+   }
+  }
+ },
+ {
+  "frame": 485,
+  "rgb_hw": [
+   384,
+   512
+  ],
+  "rendered": {
+   "valid_frac": 0.95513916015625,
+   "n_edge_px": 3093,
+   "chamfer_px": 2.692573308944702,
+   "best_shift": {
+    "chamfer": 2.4024438858032227,
+    "dx": 2,
+    "dy": -3
+   }
+  },
+  "raw": {
+   "valid_frac": 0.8380686442057291,
+   "n_edge_px": 2771,
+   "chamfer_px": 5.8367156982421875,
+   "best_shift": {
+    "chamfer": 4.923881530761719,
+    "dx": -8,
+    "dy": -15
+   }
+  }
+ },
+ {
+  "frame": 999,
+  "rgb_hw": [
+   384,
+   512
+  ],
+  "rendered": {
+   "valid_frac": 0.9416961669921875,
+   "n_edge_px": 3371,
+   "chamfer_px": 4.26682186126709,
+   "best_shift": {
+    "chamfer": 4.082444190979004,
+    "dx": 2,
+    "dy": -2
+   }
+  },
+  "raw": {
+   "valid_frac": 0.71319580078125,
+   "n_edge_px": 2348,
+   "chamfer_px": 5.581550598144531,
+   "best_shift": {
+    "chamfer": 4.779759407043457,
+    "dx": -9,
+    "dy": 6
+   }
+  }
+ }
+]

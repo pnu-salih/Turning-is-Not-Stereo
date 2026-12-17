@@ -1,0 +1,57 @@
+{
+ "n_all": 349020,
+ "n_sample": 1300,
+ "n_synth": 200,
+ "near_pure_rotation": {
+  "baseline<1cm & rot>=2deg": 692,
+  "baseline<1cm & rot>=5deg": 64,
+  "baseline<1cm & rot>=10deg": 0,
+  "baseline<2cm & rot>=2deg": 3530,
+  "baseline<2cm & rot>=5deg": 678,
+  "baseline<2cm & rot>=10deg": 169
+ },
+ "seqs": [
+  {
+   "scene": "fire",
+   "seq": 1,
+   "n_frames": 1000,
+   "n_bad_pose": 0,
+   "contiguous": true
+  },
+  {
+   "scene": "fire",
+   "seq": 2,
+   "n_frames": 1000,
+   "n_bad_pose": 0,
+   "contiguous": true
+  },
+  {
+   "scene": "pumpkin",
+   "seq": 2,
+   "n_frames": 1000,
+   "n_bad_pose": 0,
+   "contiguous": true
+  },
+  {
+   "scene": "pumpkin",
+   "seq": 3,
+   "n_frames": 1000,
+   "n_bad_pose": 0,
+   "contiguous": true
+  },
+  {
+   "scene": "pumpkin",
+   "seq": 6,
+   "n_frames": 1000,
+   "n_bad_pose": 0,
+   "contiguous": true
+  },
+  {
+   "scene": "pumpkin",
+   "seq": 8,
+   "n_frames": 1000,
+   "n_bad_pose": 0,
+   "contiguous": true
+  }
+ ]
+}

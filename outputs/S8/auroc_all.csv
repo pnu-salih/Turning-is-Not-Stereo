@@ -1,0 +1,25 @@
+tau,tau_is_default,signal,label,n,n_low_gain,auroc,ci_lo,ci_hi
+0.0134,True,low_conf,"mean confidence F(I,J), view 1 (low)",1913,1326,0.3556,0.3303,0.3803
+0.0134,True,low_conf2,"mean confidence F(I,J), view 2 (low)",1913,1326,0.3304,0.3053,0.3547
+0.0134,True,conf_drop,"confidence drop vs F(I,I)",1913,1326,0.5204,0.4921,0.5474
+0.0134,True,order_agree,pair-order agreement (low disagreement),1913,1326,0.6749,0.6488,0.6995
+0.0134,True,small_motion,DUSt3R's own estimated motion (small),1913,1326,0.7603,0.7371,0.7827
+0.0134,True,gt_small_baseline,GT baseline (small) [reference],1913,1326,0.7256,0.7015,0.7485
+0.0050,False,low_conf,"mean confidence F(I,J), view 1 (low)",1913,879,0.4023,0.3759,0.4281
+0.0050,False,low_conf2,"mean confidence F(I,J), view 2 (low)",1913,879,0.3854,0.3588,0.4122
+0.0050,False,conf_drop,"confidence drop vs F(I,I)",1913,879,0.4983,0.4712,0.5237
+0.0050,False,order_agree,pair-order agreement (low disagreement),1913,879,0.6292,0.6046,0.6549
+0.0050,False,small_motion,DUSt3R's own estimated motion (small),1913,879,0.7428,0.7200,0.7643
+0.0050,False,gt_small_baseline,GT baseline (small) [reference],1913,879,0.7128,0.6904,0.7360
+0.0100,False,low_conf,"mean confidence F(I,J), view 1 (low)",1913,1189,0.3640,0.3395,0.3884
+0.0100,False,low_conf2,"mean confidence F(I,J), view 2 (low)",1913,1189,0.3423,0.3178,0.3669
+0.0100,False,conf_drop,"confidence drop vs F(I,I)",1913,1189,0.5180,0.4916,0.5436
+0.0100,False,order_agree,pair-order agreement (low disagreement),1913,1189,0.6613,0.6362,0.6861
+0.0100,False,small_motion,DUSt3R's own estimated motion (small),1913,1189,0.7594,0.7368,0.7811
+0.0100,False,gt_small_baseline,GT baseline (small) [reference],1913,1189,0.7248,0.7012,0.7496
+0.0200,False,low_conf,"mean confidence F(I,J), view 1 (low)",1913,1555,0.3172,0.2899,0.3460
+0.0200,False,low_conf2,"mean confidence F(I,J), view 2 (low)",1913,1555,0.3011,0.2732,0.3298
+0.0200,False,conf_drop,"confidence drop vs F(I,I)",1913,1555,0.5339,0.5012,0.5670
+0.0200,False,order_agree,pair-order agreement (low disagreement),1913,1555,0.6978,0.6683,0.7274
+0.0200,False,small_motion,DUSt3R's own estimated motion (small),1913,1555,0.7703,0.7465,0.7929
+0.0200,False,gt_small_baseline,GT baseline (small) [reference],1913,1555,0.7529,0.7283,0.7762
