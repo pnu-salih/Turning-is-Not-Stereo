@@ -1,50 +1,74 @@
-# Turning Your Head Is Not Stereo
+# Turning Your Head Is Not Stereo: How Much Does DUSt3R Use the Second Image?
 
-Master's course project (Deep Learning for Computer Vision): how much of DUSt3R's 3D output comes from the
-second image, how this depends on how far the camera moved (baseline), and whether DUSt3R knows when it is
-only guessing. Inference and analysis only, no training.
+Final project for *Deep Learning for Computer Vision*, Pusan National University, 2026.
 
-**Start here:** [`REPORT.md`](REPORT.md). Its first line ("NEXT: …") says what to do next; below it are a summary
-and one section per session (S1–S9 plus extra checks) with every number, figure path, problem and decision.
+DUSt3R reconstructs 3D from two images. A second image can only add depth information through parallax, which
+requires the camera to *move*, not just turn. This project measures how much DUSt3R's depth actually improves when the
+second image is added, how that depends on the camera baseline, and whether DUSt3R can tell when the second image
+contributed nothing. No training: inference with the public DUSt3R ViT-L/512 checkpoint and analysis only.
 
-## Main results (frozen 2026-12-05, 7-Scenes chess/heads/office)
+The report is in [`paper/main.tex`](paper/main.tex) (figures in `paper/figures/`).
+
+## Method in brief
+
+- **Stereo gain** of a pair (I, J), measured on the depth of image I:
+  G = AbsRel(F(I, I)) − AbsRel(F(I, J)),
+  where F(I, I) is DUSt3R given the same image twice (single-view depth); both depths are median-scaled to ground
+  truth. G ≈ 0 means the second image added nothing.
+- **Data:** Microsoft 7-Scenes (chess, heads, office, fire, pumpkin) with the DSAC* rendered depth aligned to RGB;
+  3,247 real pairs sampled evenly over five baseline bins, plus 500 synthetic pure rotations (zero baseline).
+- **Case study:** three scenes (desk, room, shelf) recorded with an iPhone 15 Pro, with LiDAR depth and ARKit poses
+  as ground truth; each scene filmed turning in place, stepping sideways and walking forward (2,199 pairs).
+
+## Main results
+
+Share of DUSt3R's single-view depth error removed by the second image (median over pairs, five 7-Scenes scenes):
 
 | Camera moved | pure turn (synthetic) | < 1 cm | 1–3 cm | 3–10 cm | 10–30 cm | > 30 cm |
 | --- | --- | --- | --- | --- | --- | --- |
-| depth error removed by the 2nd photo | 2% | 2% | 5% | 10% | 21% | 28% |
+| error removed | 2% | 1.5% | 5% | 9% | 16% | 22% |
 
-- Turning gives almost no stereo; the benefit grows with sideways movement.
-- DUSt3R's confidence does not reveal when the second view added nothing (AUROC 0.36, the wrong direction);
-  its own estimated camera motion (0.76) and pair-order agreement (0.67) do.
-- Extra checks (2026-12-06): a big turn may add a little context, but it is not proven on real photos.
+1. **Turning is not stereo.** Without camera translation the second image barely changes the depth; the gain grows
+   with baseline. At a fixed baseline, more rotation does not add gain. The phone recordings show the same pattern
+   once baseline is measured relative to scene depth (no gain below 0.5%), although how much the gain grows depends
+   on the scene.
+2. **Fake second views.** A grey image, a mirrored copy or a photo of another room give the same depth as no second
+   view; a plausible-but-wrong view (a zoomed crop) makes depth worse (+33% error).
+3. **DUSt3R's confidence does not reveal when it is guessing.** Pairs where the second image added nothing get
+   *higher* confidence (AUROC 0.32, the wrong direction). DUSt3R's own estimated camera motion (AUROC 0.75) and the
+   agreement between the two pair orders (0.71) do detect these pairs.
+4. **Pose.** DUSt3R beats SIFT + essential matrix on translation direction at every baseline; below 1 cm both fail,
+   which is the physical limit.
 
-Tables: `outputs/S9/results_tables.md`. Figures: `outputs/S9/fig1–3`, `outputs/check_real_turns/turns.png`.
-Plain-language explainer page: `outputs/explainer/index.html` (open it in a browser; images are next to it).
-
-## What is in the repository
+## Repository layout
 
 | Path | Contents |
 | --- | --- |
-| `src/` | all code (one script per session; settings as CLI arguments, fixed seeds) |
-| `outputs/<session>/` | per-pair CSVs, summary tables and figures; analysis never needs a model rerun |
-| `data/pairs_*.csv` | the exact pair lists used (sweep, top-up, synthetic, real turns) |
-| `requirements-lock.txt` | exact package versions of the conda env `heads` |
+| `paper/` | the report (LaTeX) and its figures |
+| `src/` | all code; one script per experiment, settings as command-line arguments, fixed seeds |
+| `outputs/` | per-pair result CSVs, summary tables and figures for each experiment (analysis never needs a model rerun) |
+| `data/pairs_*.csv`, `data/phone_pairs*.csv` | the exact image pairs used |
+| `REPORT.md` | full experiment log: every run, number, problem and decision, in order |
+| `requirements-lock.txt` | exact package versions |
 
-Not in the repository (too large or third-party): model checkpoint, the cloned MASt3R/DUSt3R code, the
-7-Scenes images and the rendered depth.
+Not included: the model checkpoint, the DUSt3R code, the 7-Scenes images and depth (third-party, large), and the
+phone recordings (private).
 
-## Rebuild the local data (on a new machine)
+## Reproducing
 
-1. Conda env: Python 3.11, `pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128`,
-   then `pip install -r requirements-lock.txt`.
-2. Code: `git clone --recursive https://github.com/naver/mast3r third_party/mast3r`
-   (used: mast3r `f5209afc300cec36239a7ac992263f36847bbba0`, dust3r submodule `3cc8c88c413bb9e34c41db0e0eef99c2ee010b12`).
-   Skip the compiled RoPE kernel (`curope`); the PyTorch fallback is used.
-3. Checkpoint: `naver/DUSt3R_ViTLarge_BaseDecoder_512_dpt` (Hugging Face) →
-   `checkpoints/DUSt3R_ViTLarge_BaseDecoder_512_dpt.pth`. With torch ≥ 2.6 loading needs
+1. Python 3.11 with PyTorch + CUDA:
+   `pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128`, then
+   `pip install -r requirements-lock.txt`.
+2. DUSt3R code: `git clone --recursive https://github.com/naver/mast3r third_party/mast3r`
+   (used: mast3r `f5209afc300cec36239a7ac992263f36847bbba0`, dust3r submodule
+   `3cc8c88c413bb9e34c41db0e0eef99c2ee010b12`; only the DUSt3R submodule is used). The compiled RoPE kernel
+   (`curope`) is not needed.
+3. Checkpoint `naver/DUSt3R_ViTLarge_BaseDecoder_512_dpt` (Hugging Face) →
+   `checkpoints/DUSt3R_ViTLarge_BaseDecoder_512_dpt.pth`. With torch ≥ 2.6, loading needs
    `torch.serialization.add_safe_globals([argparse.Namespace])` (done in `src/common.py`).
-4. Data: `python src/fetch_data.py rgb --scenes chess heads office` (Microsoft 7-Scenes) and
-   `python -I src/fetch_parallel.py --n 8` (DSAC* rendered depth, 30.5 GB, from heidata.uni-heidelberg.de file 4037;
-   only the TRAIN sequences have rendered depth).
+4. Data: `python src/fetch_data.py rgb --scenes chess heads office fire pumpkin` (Microsoft 7-Scenes) and
+   `python src/fetch_data.py depth --scenes chess heads office fire pumpkin` (DSAC* rendered depth, a 30.5 GB
+   archive from heidata.uni-heidelberg.de, file 4037; only the training sequences have rendered depth).
 
 Run scripts from the repository root, e.g. `python src/s5_figure.py --tag all_nojump --exclude_pose_jump`.
+The order of experiments and the exact commands are in `REPORT.md`.
