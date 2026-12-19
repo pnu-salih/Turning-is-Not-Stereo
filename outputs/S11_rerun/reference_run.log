@@ -1,0 +1,202 @@
+Warning, cannot find cuda-compiled version of RoPE2D, using a slow pytorch version instead
+3221 pairs to run (0 done)
+C:\Users\xrlab\Desktop\Claude\Vision Project\src\synth_rot.py:47: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\torch\csrc\utils\tensor_numpy.cpp:219.)
+  return torch.from_numpy(np.asarray(im)).permute(2, 0, 1)[None].float() / 255.0
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+... loading model from C:\Users\xrlab\Desktop\Claude\Vision Project\checkpoints\DUSt3R_ViTLarge_BaseDecoder_512_dpt.pth
+instantiating : AsymmetricCroCo3DStereo(enc_depth=24, dec_depth=12, enc_embed_dim=1024, dec_embed_dim=768, enc_num_heads=16, dec_num_heads=12, pos_embed='RoPE100', patch_embed_cls='PatchEmbedDust3R', img_size=(512, 512), head_type='dpt', output_mode='pts3d', depth_mode=('exp', -inf, inf), conf_mode=('exp', 1, inf), landscape_only=False)
+<All keys matched successfully>
+50/3221  0.45 s/pair  eta 23.8 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+100/3221  0.49 s/pair  eta 25.5 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+150/3221  0.50 s/pair  eta 25.6 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+200/3221  0.51 s/pair  eta 25.4 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+250/3221  0.51 s/pair  eta 25.2 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+300/3221  0.51 s/pair  eta 24.9 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+350/3221  0.51 s/pair  eta 24.6 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+400/3221  0.52 s/pair  eta 24.3 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+450/3221  0.51 s/pair  eta 23.8 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+500/3221  0.51 s/pair  eta 23.3 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+550/3221  0.51 s/pair  eta 22.9 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+600/3221  0.51 s/pair  eta 22.5 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+650/3221  0.51 s/pair  eta 22.0 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+700/3221  0.51 s/pair  eta 21.6 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+750/3221  0.51 s/pair  eta 21.1 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+800/3221  0.51 s/pair  eta 20.7 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+850/3221  0.51 s/pair  eta 20.2 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+900/3221  0.51 s/pair  eta 19.6 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+950/3221  0.50 s/pair  eta 18.9 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+1000/3221  0.49 s/pair  eta 18.2 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+1050/3221  0.49 s/pair  eta 17.6 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+1100/3221  0.48 s/pair  eta 17.0 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+1150/3221  0.48 s/pair  eta 16.4 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+1200/3221  0.47 s/pair  eta 15.9 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+1250/3221  0.47 s/pair  eta 15.3 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+1300/3221  0.46 s/pair  eta 14.8 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+1350/3221  0.46 s/pair  eta 14.3 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+1400/3221  0.45 s/pair  eta 13.8 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+1450/3221  0.45 s/pair  eta 13.3 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+1500/3221  0.45 s/pair  eta 12.8 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+1550/3221  0.44 s/pair  eta 12.4 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+1600/3221  0.44 s/pair  eta 11.9 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+1650/3221  0.44 s/pair  eta 11.5 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+1700/3221  0.44 s/pair  eta 11.1 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+1750/3221  0.43 s/pair  eta 10.6 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+1800/3221  0.43 s/pair  eta 10.2 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+1850/3221  0.43 s/pair  eta 9.8 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+1900/3221  0.43 s/pair  eta 9.4 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+1950/3221  0.43 s/pair  eta 9.0 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+2000/3221  0.42 s/pair  eta 8.6 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+2050/3221  0.42 s/pair  eta 8.2 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+2100/3221  0.42 s/pair  eta 7.9 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+2150/3221  0.42 s/pair  eta 7.5 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+2200/3221  0.42 s/pair  eta 7.1 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+2250/3221  0.42 s/pair  eta 6.7 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+2300/3221  0.41 s/pair  eta 6.4 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+2350/3221  0.41 s/pair  eta 6.0 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+2400/3221  0.41 s/pair  eta 5.6 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+2450/3221  0.41 s/pair  eta 5.3 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+2500/3221  0.41 s/pair  eta 4.9 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+2550/3221  0.41 s/pair  eta 4.6 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+2600/3221  0.41 s/pair  eta 4.2 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+2650/3221  0.41 s/pair  eta 3.9 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+2700/3221  0.40 s/pair  eta 3.5 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+2750/3221  0.40 s/pair  eta 3.2 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+2800/3221  0.40 s/pair  eta 2.8 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+2850/3221  0.40 s/pair  eta 2.5 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+2900/3221  0.40 s/pair  eta 2.1 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+2950/3221  0.40 s/pair  eta 1.8 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+3000/3221  0.40 s/pair  eta 1.5 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+3050/3221  0.40 s/pair  eta 1.1 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+3100/3221  0.40 s/pair  eta 0.8 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+3150/3221  0.40 s/pair  eta 0.5 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+3200/3221  0.40 s/pair  eta 0.1 min
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+3221/3221  0.40 s/pair  eta 0.0 min

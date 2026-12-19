@@ -34,3 +34,7 @@ PRIOR_WORK.md
 reference/
 outputs/phone_check/*/alignment.png
 outputs/phone/results_before_rowfix.csv
+handoff/
+outputs/main_before_top3.tex
+paper/main_changes.*
+paper/Salikh_*.pdf

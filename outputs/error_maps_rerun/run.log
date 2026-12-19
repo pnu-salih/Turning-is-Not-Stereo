@@ -1,0 +1,72 @@
+C:\Users\xrlab\Desktop\Claude\Vision Project\src\synth_rot.py:47: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\torch\csrc\utils\tensor_numpy.cpp:219.)
+  return torch.from_numpy(np.asarray(im)).permute(2, 0, 1)[None].float() / 255.0
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+Warning, cannot find cuda-compiled version of RoPE2D, using a slow pytorch version instead
+... loading model from C:\Users\xrlab\Desktop\Claude\Vision Project\checkpoints\DUSt3R_ViTLarge_BaseDecoder_512_dpt.pth
+instantiating : AsymmetricCroCo3DStereo(enc_depth=24, dec_depth=12, enc_embed_dim=1024, dec_embed_dim=768, enc_num_heads=16, dec_num_heads=12, pos_embed='RoPE100', patch_embed_cls='PatchEmbedDust3R', img_size=(512, 512), head_type='dpt', output_mode='pts3d', depth_mode=('exp', -inf, inf), conf_mode=('exp', 1, inf), landscape_only=False)
+<All keys matched successfully>
+{
+ "scene": "chess",
+ "seq": 6,
+ "i": 67,
+ "j": 88,
+ "absrel_II": 0.05330292880535126,
+ "absrel_IJ": 0.04179498553276062,
+ "gain": 0.011507943272590637,
+ "frac_pixels_better": 0.7485907367727048,
+ "frac_pixels_better_by_0p05": 0.08004505246964452,
+ "frac_pixels_worse_by_0p05": 0.011015878248447887,
+ "n_valid": 182010
+}
+gt_pose: (array([[ 0.99999409, -0.00235437, -0.00306654],
+       [ 0.0024097 ,  0.99983356,  0.01819433],
+       [ 0.0030238 , -0.01820218,  0.99983229]]), array([-0.01968701,  0.10757739, -0.34817673]))
+C:\Users\xrlab\Desktop\Claude\Vision Project\src\synth_rot.py:47: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\torch\csrc\utils\tensor_numpy.cpp:219.)
+  return torch.from_numpy(np.asarray(im)).permute(2, 0, 1)[None].float() / 255.0
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+Warning, cannot find cuda-compiled version of RoPE2D, using a slow pytorch version instead
+... loading model from C:\Users\xrlab\Desktop\Claude\Vision Project\checkpoints\DUSt3R_ViTLarge_BaseDecoder_512_dpt.pth
+instantiating : AsymmetricCroCo3DStereo(enc_depth=24, dec_depth=12, enc_embed_dim=1024, dec_embed_dim=768, enc_num_heads=16, dec_num_heads=12, pos_embed='RoPE100', patch_embed_cls='PatchEmbedDust3R', img_size=(512, 512), head_type='dpt', output_mode='pts3d', depth_mode=('exp', -inf, inf), conf_mode=('exp', 1, inf), landscape_only=False)
+<All keys matched successfully>
+{
+ "scene": "chess",
+ "seq": 6,
+ "i": 67,
+ "j": 88,
+ "absrel_II": 0.05330292880535126,
+ "absrel_IJ": 0.04179498553276062,
+ "gain": 0.011507943272590637,
+ "frac_pixels_better": 0.7485907367727048,
+ "frac_pixels_better_by_0p05": 0.08004505246964452,
+ "frac_pixels_worse_by_0p05": 0.011015878248447887,
+ "n_valid": 182010
+}
+gt_pose: (array([[ 0.99999409, -0.00235437, -0.00306654],
+       [ 0.0024097 ,  0.99983356,  0.01819433],
+       [ 0.0030238 , -0.01820218,  0.99983229]]), array([-0.01968701,  0.10757739, -0.34817673]))
+C:\Users\xrlab\Desktop\Claude\Vision Project\src\synth_rot.py:47: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\torch\csrc\utils\tensor_numpy.cpp:219.)
+  return torch.from_numpy(np.asarray(im)).permute(2, 0, 1)[None].float() / 255.0
+C:\Users\xrlab\Desktop\Claude\Vision Project\third_party\mast3r\dust3r\dust3r\model.py:206: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+Warning, cannot find cuda-compiled version of RoPE2D, using a slow pytorch version instead
+... loading model from C:\Users\xrlab\Desktop\Claude\Vision Project\checkpoints\DUSt3R_ViTLarge_BaseDecoder_512_dpt.pth
+instantiating : AsymmetricCroCo3DStereo(enc_depth=24, dec_depth=12, enc_embed_dim=1024, dec_embed_dim=768, enc_num_heads=16, dec_num_heads=12, pos_embed='RoPE100', patch_embed_cls='PatchEmbedDust3R', img_size=(512, 512), head_type='dpt', output_mode='pts3d', depth_mode=('exp', -inf, inf), conf_mode=('exp', 1, inf), landscape_only=False)
+<All keys matched successfully>
+{
+ "scene": "chess",
+ "seq": 6,
+ "i": 70,
+ "j": 88,
+ "absrel_II": 0.044996533542871475,
+ "absrel_IJ": 0.0415717288851738,
+ "gain": 0.0034248046576976776,
+ "frac_pixels_better": 0.6988881873335713,
+ "frac_pixels_better_by_0p05": 0.055700441979850114,
+ "frac_pixels_worse_by_0p05": 0.03253081505476707,
+ "n_valid": 182135
+}
+gt_pose: (array([[ 0.99986616, -0.00411312, -0.01592728],
+       [ 0.00446936,  0.99974073,  0.02240283],
+       [ 0.01583168, -0.0224716 ,  0.99962426]]), array([-0.01428594,  0.09274423, -0.29679853]))

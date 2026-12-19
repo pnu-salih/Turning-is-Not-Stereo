@@ -1,0 +1,47 @@
+3175 pairs, 2362 low gain (tau=0.0134)
+
+1. AUROC within quintiles of AbsRel F(I,I) (quintile edges [0.014 0.035 0.047 0.062 0.083 0.338] )
+               signal  auroc_within_quintiles    lo    hi  auroc_pooled    q1    q2    q3    q4    q5
+             low_conf                   0.461 0.380 0.541         0.323 0.461 0.439 0.530 0.552 0.324
+            low_conf2                   0.417 0.346 0.509         0.303 0.362 0.419 0.504 0.495 0.306
+            conf_drop                   0.568 0.473 0.647         0.567 0.649 0.565 0.538 0.629 0.457
+          order_agree                   0.593 0.535 0.659         0.711 0.612 0.585 0.495 0.564 0.710
+         small_motion                   0.805 0.741 0.851         0.743 0.815 0.822 0.782 0.847 0.758
+gt_small_rel_baseline                   0.810 0.742 0.859         0.738 0.838 0.824 0.783 0.819 0.789
+low-gain share per quintile: [0.99, 0.93, 0.73, 0.62, 0.45]
+
+2. natural bin shares (all pairs j-i<=60, five scenes): {'>30': 0.3924, '10-30': 0.3848, '3-10': 0.1609, '1-3': 0.0471, '0-1': 0.0147}
+   sample shares: {'>30': 0.2035, '1-3': 0.2035, '3-10': 0.2028, '10-30': 0.2016, '0-1': 0.1887}
+               signal  auroc_natural    lo    hi  auroc_sample
+             low_conf          0.304 0.252 0.351         0.323
+            low_conf2          0.298 0.254 0.344         0.303
+            conf_drop          0.562 0.519 0.607         0.567
+          order_agree          0.709 0.653 0.765         0.711
+         small_motion          0.669 0.628 0.709         0.743
+gt_small_rel_baseline          0.677 0.635 0.712         0.738
+   low-gain share: sample 0.744, natural mix 0.642
+
+3. operating point (Youden J) for estimated motion:
+   threshold_t_rel: 0.0608
+   precision_sample: 0.8697
+   recall_sample: 0.6554
+   precision_natural: 0.855
+   recall_natural: 0.292
+   flagged_share_sample: 0.5606
+   flagged_share_natural: 0.2191
+   gt_rel_baseline_median_flagged: 0.0137
+   gt_rel_baseline_median_unflagged: 0.1765
+   natural_prec_rec_at_0.01: [0.9565 0.0284]
+   sample_prec_rec_at_0.01: [0.9671 0.1994]
+   natural_prec_rec_at_0.02: [0.9324 0.079 ]
+   sample_prec_rec_at_0.02: [0.9419 0.3776]
+   natural_prec_rec_at_0.05: [0.8597 0.2347]
+   sample_prec_rec_at_0.05: [0.8714 0.6025]
+
+4. within-bin AUROC, pair order - estimated motion (cluster CI):
+ bbin   n  n_low  auroc_order  auroc_motion   diff     lo    hi
+  0-1 599    548        0.823         0.864 -0.041 -0.132 0.299
+  1-3 646    546        0.646         0.662 -0.015 -0.183 0.254
+ 3-10 644    502        0.705         0.671  0.034 -0.045 0.116
+10-30 640    408        0.765         0.625  0.140  0.068 0.217
+  >30 646    358        0.686         0.631  0.055 -0.044 0.167

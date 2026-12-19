@@ -1,0 +1,43 @@
+tau,tau_is_default,signal,label,n,n_low_gain,auroc,ci_lo,ci_hi
+0.0134,True,low_conf,"mean confidence F(I,J), view 1 (low)",3175,2362,0.3226,0.2715,0.3730
+0.0134,True,low_conf2,"mean confidence F(I,J), view 2 (low)",3175,2362,0.3032,0.2560,0.3521
+0.0134,True,conf_drop,"confidence drop vs F(I,I)",3175,2362,0.5667,0.5063,0.6205
+0.0134,True,order_agree,pair-order agreement (low disagreement),3175,2362,0.7111,0.6594,0.7645
+0.0134,True,small_motion,DUSt3R's own estimated motion (small),3175,2362,0.7431,0.6939,0.7936
+0.0134,True,gt_small_baseline,GT baseline (small) [reference],3175,2362,0.6975,0.6376,0.7619
+0.0134,True,gt_small_rel_baseline,GT baseline / depth (small) [reference],3175,2362,0.7377,0.6717,0.8009
+0.0050,False,low_conf,"mean confidence F(I,J), view 1 (low)",3175,1599,0.3563,0.3052,0.4102
+0.0050,False,low_conf2,"mean confidence F(I,J), view 2 (low)",3175,1599,0.3441,0.2951,0.3966
+0.0050,False,conf_drop,"confidence drop vs F(I,I)",3175,1599,0.5531,0.4891,0.6096
+0.0050,False,order_agree,pair-order agreement (low disagreement),3175,1599,0.6569,0.6066,0.7092
+0.0050,False,small_motion,DUSt3R's own estimated motion (small),3175,1599,0.7277,0.6763,0.7777
+0.0050,False,gt_small_baseline,GT baseline (small) [reference],3175,1599,0.6867,0.6222,0.7520
+0.0050,False,gt_small_rel_baseline,GT baseline / depth (small) [reference],3175,1599,0.7210,0.6641,0.7806
+0.0100,False,low_conf,"mean confidence F(I,J), view 1 (low)",3175,2120,0.3285,0.2800,0.3788
+0.0100,False,low_conf2,"mean confidence F(I,J), view 2 (low)",3175,2120,0.3122,0.2668,0.3623
+0.0100,False,conf_drop,"confidence drop vs F(I,I)",3175,2120,0.5705,0.5143,0.6240
+0.0100,False,order_agree,pair-order agreement (low disagreement),3175,2120,0.6928,0.6405,0.7441
+0.0100,False,small_motion,DUSt3R's own estimated motion (small),3175,2120,0.7399,0.6883,0.7891
+0.0100,False,gt_small_baseline,GT baseline (small) [reference],3175,2120,0.6942,0.6243,0.7628
+0.0100,False,gt_small_rel_baseline,GT baseline / depth (small) [reference],3175,2120,0.7352,0.6714,0.8002
+0.0113,False,low_conf,"mean confidence F(I,J), view 1 (low)",3175,2218,0.3267,0.2753,0.3782
+0.0113,False,low_conf2,"mean confidence F(I,J), view 2 (low)",3175,2218,0.3094,0.2632,0.3573
+0.0113,False,conf_drop,"confidence drop vs F(I,I)",3175,2218,0.5748,0.5177,0.6305
+0.0113,False,order_agree,pair-order agreement (low disagreement),3175,2218,0.7046,0.6525,0.7550
+0.0113,False,small_motion,DUSt3R's own estimated motion (small),3175,2218,0.7450,0.6909,0.7982
+0.0113,False,gt_small_baseline,GT baseline (small) [reference],3175,2218,0.6963,0.6251,0.7672
+0.0113,False,gt_small_rel_baseline,GT baseline / depth (small) [reference],3175,2218,0.7384,0.6708,0.8040
+0.0200,False,low_conf,"mean confidence F(I,J), view 1 (low)",3175,2723,0.2990,0.2422,0.3546
+0.0200,False,low_conf2,"mean confidence F(I,J), view 2 (low)",3175,2723,0.2804,0.2256,0.3374
+0.0200,False,conf_drop,"confidence drop vs F(I,I)",3175,2723,0.5659,0.5088,0.6233
+0.0200,False,order_agree,pair-order agreement (low disagreement),3175,2723,0.7426,0.6939,0.7915
+0.0200,False,small_motion,DUSt3R's own estimated motion (small),3175,2723,0.7707,0.7347,0.8045
+0.0200,False,gt_small_baseline,GT baseline (small) [reference],3175,2723,0.7407,0.6980,0.7777
+0.0200,False,gt_small_rel_baseline,GT baseline / depth (small) [reference],3175,2723,0.7774,0.7403,0.8099
+0.0230,False,low_conf,"mean confidence F(I,J), view 1 (low)",3175,2821,0.2722,0.2146,0.3304
+0.0230,False,low_conf2,"mean confidence F(I,J), view 2 (low)",3175,2821,0.2536,0.2028,0.3094
+0.0230,False,conf_drop,"confidence drop vs F(I,I)",3175,2821,0.5653,0.5019,0.6304
+0.0230,False,order_agree,pair-order agreement (low disagreement),3175,2821,0.7623,0.7111,0.8116
+0.0230,False,small_motion,DUSt3R's own estimated motion (small),3175,2821,0.7696,0.7278,0.8040
+0.0230,False,gt_small_baseline,GT baseline (small) [reference],3175,2821,0.7461,0.6981,0.7896
+0.0230,False,gt_small_rel_baseline,GT baseline / depth (small) [reference],3175,2821,0.7792,0.7409,0.8135

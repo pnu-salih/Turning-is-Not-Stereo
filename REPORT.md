@@ -1,4 +1,4 @@
-NEXT: Start by reading `HANDOFF.md` (all findings, files, paper map, open fixes). Paper v3 compiles locally (7 pages). Student: open `paper/main.tex` in VS Code (LaTeX Workshop, builds on save), read the PDF through, list changes, then go through `TODO_STUDENT.md`. Due 2026-12-24.
+NEXT: Student reads paper/main_changes.pdf (Dec 19 changes in blue) and approves or asks for fixes. Then: optional commit (paper + src + figures, no handoff/). Due 2026-12-24.
 
 # "Turning Your Head Is Not Stereo": running report
 
@@ -694,3 +694,214 @@ Overleaf login failed, so LaTeX now runs on this PC.
 - Editor: VS Code + LaTeX Workshop; `.vscode/settings.json` points it at Tectonic, builds on save, PDF in a tab, SyncTeX (Ctrl+click jumps between source and PDF).
 - Manual build: `C:/Users/xrlab/miniconda3/envs/tex/Library/bin/tectonic.exe --synctex --keep-logs main.tex` in `paper/`.
 - Result: `paper/main.pdf`, **7 pages**, no undefined references or citations. Minor: three slightly overfull lines (main.tex ~240, ~432, ~484; up to 25 pt); text in Fig. 4 and Fig. 5 is small at column width. Not changed (waiting for the student's read-through).
+
+## Paper fixes (2026-12-17)
+- Author line: "Islam Salikh (202688589), Pusan National University". Code link left as is (student: on hold).
+- Overfull lines: none left. Table 1: two-line "AbsRel" header, column gap 2 pt; Table 5: column gap 2 pt; Table 6: shorter row labels ("Low conf. (view 1)", "Pair order", "Small est. motion", "GT baseline (ref.)").
+- Figs. 4 and 5 are now full width (`figure*`), drawn at paper size (7.1 x 2.7 in, 8 pt text) so text is readable 1:1. New `--paper` flag in `src/turn_checks_analysis.py` (also got argparse + `--seed`) and `src/parallax_compare.py`; outputs `outputs/check_real_turns/turns_paper.{pdf,png}` and `outputs/phone/parallax_compare_5scenes_paper.{pdf,png}`, copied to `paper/figures/`. Fig. 4 labels now "pairs/moments" (one series above its CI, the other below). The rerun rewrote `by_rotation.csv` and `parallax_compare_5scenes.csv` byte-identically (git shows no change).
+- References: all 18 checked online (authors, venue, year, volume/pages where given): no errors found. Hartley & Zisserman 2nd ed. is dated 2003 by libraries and 2004 by the publisher; 2004 kept.
+- Number check: Sec. 4.4 Spearman values (0.11 / -0.43 / +0.50) recomputed with new `src/s8_spearman.py --results outputs/S10/results_5scenes.csv --exclude_pose_jump` on the 3,199 pairs: +0.113 / -0.427 / +0.501, so the paper is right (the 0.06 / -0.33 / +0.43 in the S8 notes are the 3-scene values). Table 5 checked against `outputs/phone/parallax_compare_5scenes.csv`: matches.
+- Build: 7 pages, no overfull boxes, no undefined references.
+- Noticed, not changed: Fig. 2's figure title still says "S7: ..." (internal session name), and Figs. 1-3 have small text (Fig. 1 subtitle, Fig. 3 legend).
+
+
+## Paper fixes, student re-read round 1 (2026-12-17)
+
+- Code link moved from the author block to a footnote at the end of Intro paragraph 2. `\newpage` before
+  "We ask three questions", so the question list starts the right column and Section 3 Method starts on page 2.
+- Abstract: the AUROC sentence rewritten in plain words (0.5 = chance; estimated motion, pair-order swap).
+- 3.3 Pair sampling rewritten: rotation ranges named (0-2, 2-5, 5-10, 10-20, >20 deg); per-scene counts checked in
+  `outputs/S10/results_5scenes.csv` (fire, pumpkin 130 per bin; chess 708, heads 495, office 771; 3,274 real pairs).
+- H = K R K^-1 explained where it is used (3.3); Related Work now says "depth-independent warp (homography)".
+- 3.4: new example figure (now Fig. 1) `src/s7_examples.py` -> `outputs/S7/examples_paper.{pdf,png}`, copied to
+  `paper/figures/fig_cf_examples.pdf`. One chess pair (chess/6, frames 70-88, 31 cm); AbsRel values in the titles
+  are read from `outputs/S7/results.csv`.
+- Counterfactual result figure (now Fig. 3): `src/s7_figure.py --paper` (no thumbnail row, no "S7:" title,
+  paper size) -> `outputs/S7/s7_summary_all_paper.{pdf,png}`. Run from `src/`:
+  `python s7_figure.py --results ../outputs/S7/results.csv --tag all --paper`. `s7_summary_all.csv` unchanged.
+- 3.5 rewritten: why we ask, what "low gain" / tau means and where 0.0134 comes from, the four signals in plain
+  words, and how to read AUROC.
+- Section 4 renamed "Results" (setup is all in Section 3).
+- Build: 8 pages (was 7; page 8 = tail of references), no overfull boxes, no undefined references.
+
+## Paper fixes, student re-read round 2 (2026-12-17)
+
+- Fig. 4 ("Does DUSt3R know?") redrawn at paper size by the new `src/s8_paper_figure.py` (reads
+  `outputs/S10/results_5scenes.csv` and `outputs/S10/S8/auroc_5scenes.csv`, asserts the same 3,199 pairs / 2,386 low
+  gain as s8_knows.py) -> `outputs/S10/S8/s8_5scenes_paper.{pdf,png}`, copied to
+  `paper/figures/fig3_does_dust3r_know_paper.pdf`. A: AUROC bars with CI instead of six ROC curves. B: median
+  confidence per baseline bin, J helped vs not (new, bootstrap CI, seed 0): "did not help" is higher in every bin
+  (5.63-7.55 vs 3.98-5.46). C: estimated motion vs GT baseline (as before).
+- Captions rewritten for plain reading: Table 1 (95% CI, t-dir), Fig. 3 (left/right panels explained), Fig. 4,
+  Table 3 (what AUROC means; ranking of DUSt3R's own signals stable over tau).
+- Build: 8 pages, no overfull boxes, no undefined references.
+
+## Paper fixes, student re-read round 3 (2026-12-17)
+
+- Fig. 2 (main gain figure) redrawn at paper size: `src/s5_figure.py --paper` (same panels, shorter titles and
+  legends, plain-degree log ticks, no suptitle). Run from the project root:
+  `python src/s5_figure.py --results outputs/S10/results_5scenes.csv --classical outputs/S10/classical_5scenes.csv
+  --tag 5scenes_nojump --exclude_pose_jump --out outputs/S10/S5 --paper` ->
+  `outputs/S10/S5/main_figure_5scenes_nojump_paper.{pdf,png}`, copied to
+  `paper/figures/fig1_main_gain_vs_baseline_paper.pdf`. `bins_5scenes_nojump.csv` regenerated identically.
+- Build: 8 pages, no overfull boxes, no undefined references.
+
+## Paper fixes, student re-read round 4 (2026-12-17)
+
+- Fig. 2D relabelled (`src/s5_figure.py --paper`): "$I$, seen alone" (conf_II), "$I$, seen with $J$" (conf_IJ,
+  view 1), "$J$, seen with $I$" (conf2_IJ, view 2). Same command as round 3; `bins_5scenes_nojump.csv` byte-identical.
+  Caption D now says what each line is.
+- Fig. 4C (`src/s8_paper_figure.py`): both axes now in the same unit, motion as % of depth. x = GT baseline / median GT
+  depth of I (from the cache `outputs/phone/depth_I_7scenes.csv`, which already covered all 3,199 pairs; no frames added),
+  y = DUSt3R's |t|/med(d). Dashed y = x line. Est/GT ratio median 1.02 (IQR 0.93-1.27), Spearman 0.96. 2 pairs with
+  GT baseline exactly 0 cannot be drawn on a log axis (they were not drawn before either). Caption explains the
+  unit and why red points appear at large motion (gain > 0 but < tau, mostly easy scenes).
+- Answered in chat (no paper change): helped / not helped = G >= tau / G < tau (defined in 3.5); Fig. 5 explained.
+- Build: 8 pages, no overfull boxes, no undefined references.
+
+## Paper fixes after two independent TA-style reviews (2026-12-17)
+
+Two fresh Opus reviewers (medium effort, no shared context) both scored the paper 84/100 (91-93 after fixes). Every
+point below was checked against the CSVs/code before acting. Groups 1-2 of the merged list were done; group 3
+(related work: CroCo, El Banani et al., Torr GRIC, Stray Scanner cite; qualitative error-map figure) is NOT done.
+
+Data / analysis fixes (no model rerun; originals kept, new files carry `_v2`):
+- **Bug, GT rotation** (`src/s2_pairs.py`): 7-Scenes rotation blocks are not orthonormal (det ~0.9995), and
+  trace(R_j^T R_i) added a false 0.7-1.75 deg (heads seq-02 37/38 are identical images: 1.75 -> 0.009 deg). Fixed in
+  s2_pairs.py (SVD projection) and `src/fix_v2.py` (rewrites rot_deg/rbin, keeps rot_deg_old). 232/3,274 sweep pairs
+  and 91/732 real-turn pairs change rotation bin. All-pairs stats rerun into `outputs/S2_v2/`, `outputs/S10/S2_v2/`
+  (sample CSVs written there, `data/` untouched): <1 cm & >=10 deg 157 -> 153; >20 deg 25 (6 moments); share of <1 cm
+  pairs with rot < 2 deg 69% -> 85%.
+- **Duplicate frames**: 26 sweep pairs (heads 18, fire 6, office 2; 25 in <1 cm) have pixel-identical frames
+  (`dup_frame`, md5 of decoded pixels; byte md5 finds only 15). Also 7 real-turn pairs and 6 S7 counterfactual pairs.
+  All dropped: sweep 3,247 -> 3,221 real pairs, S8 3,199 -> 3,175, S7 300 -> 294, real turns 732 -> 725.
+- **Cluster bootstrap** (moments = scene, seq, i // 30) now everywhere: `s5_figure.py --cluster --exclude_dup`,
+  `s8_knows.py --cluster --exclude_dup`, `s8_paper_figure.py --cluster --exclude_dup`, `s7_figure.py --cluster
+  --dup_from`. Table 1 <1 cm: 0.0010 [.0000, .0031] (was 0.0009 [.0005, .0012]); >30: 0.0116 [.0090, .0141].
+- **S8 additions** (`outputs/S10/S8/auroc_*_5scenes_v2.csv`): GT baseline / median GT depth reference 0.74 [.67, .80]
+  (= estimated motion 0.74 [.69, .79]); relative label (gain < 10% of AbsRel F(I,I), 1,659/3,175): conf 0.39, order
+  0.62, motion 0.75, GT rel 0.76; tau sweep .005/.0113/.02/.023; per scene; within bins (pair order beats motion in
+  3/5 bins). Reversed confidence = 0.68.
+- **Synthetic turns** (`turn_checks_analysis.py --results .../results_v2.csv --exclude_dup --tag _v2`,
+  `outputs/check_real_turns/synth_turns_v2.csv`): bootstrap CIs for mirrored B; paired turned - mirrored:
+  20 deg 0.0049 [0.0029, 0.0077], 10 deg 0.0017 [0.0007, 0.0032], 30 deg 0.0002 [-0.0019, 0.0032]. Different source
+  frames per angle; 20-deg set has the hardest single-view depth (0.065). Real-turn CIs with 4-5 moments are
+  seed-dependent (<1 cm >20 deg lower end -0.011 .. +0.004).
+- **Phone/7-Scenes** (`parallax_compare.py --s4 outputs/S10/results_5scenes_v2.csv --exclude_dup --tag _5scenes_v2
+  --paper`): 7-Scenes <0.5% row is now 0.0002 (was exactly 0 because of duplicates).
+
+Text fixes (group 1): estimated-motion vs GT claim rewritten; sign of the control differences; zoomed crop described
+as a valid zero-baseline view DUSt3R misreads (+32%, ratio of medians; motion not measured, stated as hypothesis);
+Fig 2D "weakly (0.11)"; phone over-claims softened (room non-monotone, pair order best in room, "more on the scene
+than on the camera"); "at most half" -> 21-86% with few moments; view-2 conf 1.4; "% err" = median gain / median
+AbsRel(I,I) everywhere (per-scene 30/32/20/14/13%); Table 1 header cm; "other scene" everywhere; "garbage" removed;
+"black-free" out of the abstract; J=I confidence "about as high" (per scene within 0.5); sanity AbsRel for all five
+scenes; tau choice explained (fixed before fire/pumpkin); "low gain" label renamed in Fig. 4; F(J,J) noted as unused.
+- Figures redrawn and copied to `paper/figures/` (same file names): Fig 2, 3, 4, 5, 6.
+- Build: 8 pages (reference list now \footnotesize), no overfull boxes, no undefined references.
+
+## TA-review group 3 (2026-12-18)
+- Related Work: CroCo (DUSt3R's cross-view-completion pretraining, NeurIPS 2022), El Banani et al. (probing 3D
+  awareness, CVPR 2024), Torr (homography vs fundamental-matrix model selection, CVPR 1997). Stray Scanner cited in
+  §4.6. Torr/Fitzgibbon/Zisserman IJCV 1999 was checked but dropped for space.
+- New script `src/error_maps.py` (DUSt3R F(I,I) and F(I,J) on one pair, per-pixel |s d - gt|/gt after median
+  scaling, difference map; `--layout row|column`). GPU run ~seconds.
+  - Pair chosen as the >30 cm pair whose gain is closest to the bin median (0.01163; 652 pairs, no pose jumps, no
+    duplicates): chess seq 6, frames 67->88, 36.5 cm, gain 0.0115. AbsRel 0.0533 -> 0.0418 (matches
+    results_5scenes_v2.csv). J lowers error on 74.9% of valid pixels; by >0.05 on 8.0%; raises it by >0.05 on 1.1%.
+  - Fig. 1's pair (70->88, 31 cm) checked first: AbsRel 0.0450 -> 0.0416 (matches S7 CSV), gain 0.0034, below the
+    bin median, so not used. Outputs in `outputs/error_maps/` (+ .json stats).
+  - Paper: new single-column Fig. 3 (`paper/figures/fig_error_maps.pdf`) + one sentence in §4.1.
+- Space: float gaps tightened (\dbltextfloatsep, \floatsep, caption skip), "et al." for author lists of 5 or more, journal
+  volume/pages dropped, four one-word last lines on page 2 trimmed. Back to 8 pages; 0 overfull, 0 undefined.
+- Float placement: every figure now on the page of its first citation or the next page.
+
+## Second TA review (2 independent reviewers: geometry, contribution) and top-3 revisions (2026-12-18)
+Reviews: no fatal flaw; B grade 85/100. Shared main point: no reference for how much J *could* help.
+Old main.tex saved as `outputs/main_before_top3.tex`.
+
+### R1 stereo reference: `src/s11_reference.py`, `src/s11_summary.py` -> `outputs/S11/`
+- Per real pair (3,221, GPU 0.42 s/pair): co-visible pixels (GT point projects into J, agrees with J's GT depth
+  within 10%), parallax = image motion minus rotation homography (px at 512), ideal triangulation error
+  sigma/parallax (sigma 0.5 / 1 px, capped at 1), GT floor (GT depth disagreement of the two frames on co-visible
+  pixels), DUSt3R AbsRel on co-visible / non-co-visible pixels. All-pixel AbsRel reproduces results_5scenes_v2 (<1e-6).
+- Per bin (<1, 1-3, 3-10, 10-30, >30 cm), medians: co-visible 94/88/86/78/61%; parallax 1.5/4.6/14.3/34/79 px;
+  GT floor 0.14-0.27%; ideal tri (0.5 px) 0.36/0.12/0.038/0.016/0.0066, (1 px) 0.67/0.23/0.076/0.031/0.013;
+  DUSt3R AbsRel(I,J) co-visible 0.059/0.052/0.043/0.037/0.032; gain co-visible 0.0011/0.0027/0.0053/0.0091/0.0127,
+  non-co-visible 0.0009/0.0014/0.0022/0.0055/0.0090. Share of reachable reduction achieved (ratio of medians,
+  cluster CI): 10-30 cm 28% [23,33] (0.5 px) / 48% [37,74] (1 px); >30 cm 33% [28,37] / 40% [34,45].
+  >30 cm: 95% of pairs above the 0.5 px reference. One heads pair (2, 466->520) has no co-visible pixels.
+- Reading: below 3 cm relying on one image is right (triangulation would be worse); above 10 cm DUSt3R
+  under-uses parallax (about a third of what is reachable). GT error and missing overlap do not explain it.
+
+### R2 "Does DUSt3R know?": `src/s12_know_extra.py`, `src/s12_hf_detector.py` -> `outputs/S12/`
+- Within quintiles of AbsRel F(I,I): confidence view 1 0.46 [0.38,0.54] (chance), motion 0.81, pair order 0.59.
+- Loss derivation in paper: min_C C*l - alpha log C -> C* = alpha / l (confidence = inverse expected error).
+- Classical GRIC H vs F (SIFT, sigma 1 px; 3,163 pairs with a fit): AUROC 0.74 [0.71,0.77]; taus .005/.0113/.02/.023
+  0.72/0.74/0.72/0.73; relative label 0.73. Same as DUSt3R's estimated motion.
+- Natural mix (all pairs j-i<=60: <1 cm 1.5%, >10 cm 78%): 64% low gain; AUROC motion 0.67 [0.63,0.71], pair order
+  0.71, classical 0.63, confidence 0.30.
+- Operating point motion <= 6.1% of depth (Youden): precision 87% (natural 86%), recall 66% (natural 29%).
+- Within bins, pair order minus motion: only 10-30 cm excludes 0 (0.14 [0.07,0.22]).
+
+### R3 focal test: `src/s13_focal.py` -> `outputs/S13/` (AbsRel reproduces stored values <1e-6)
+- Black-free turns (300): true focal 420/crop_frac. 20 deg: true 703 px, F(A,A) 560, F(A,B) 683, F(A,mirrored B) 585.
+  10 deg: 529 / 503 / 533 / 506. Spearman(gain, drop in |log f error|) 0.38 (mirrored 0.05). 20 deg: 41/60 pairs with
+  log-f error drop > 0.1 gain 0.0106 (median), others 0.0004. -> large-turn gain = focal (self-calibration).
+- Zoomed crop (294 S7 pairs, 6 dups dropped): view-1 focal up in 91% (median 452 -> 507 px, true 420), depth relief
+  (std log depth) down in 93%; PnP ok on 113/294: translation along optical axis (median |t_z|/|t| 0.995), forward
+  (t_z < 0) in all 113. -> zoom read as forward motion.
+
+### Paper
+- New Method paragraph "How much could J help?"; §4.1 paragraph with R1 numbers; §4.2 <1 cm wording (parallax ~1.5 px,
+  GT pose noise); §4.3 crop explained (measured); §4.4 rewritten (loss derivation, within-quintile, classical row in
+  Table 3, natural mix, operating point, pair-order ambiguity and within-bin CIs); §4.5 retitled "a focal-length gain";
+  Discussion (regimes, beyond two views), limitation (8), Conclusion, Abstract updated. Removed a stale \newpage.
+- Build: 9 pages, 0 overfull, 0 undefined.
+
+
+
+## Fresh verification and paper rebuild from the Dec 17 version (2026-12-18/19)
+
+- Reran every post-review analysis into new folders: `outputs/error_maps_rerun/`, `outputs/S11_rerun/`,
+  `outputs/S12_rerun/` (+ `with_hf/`), `outputs/S13_rerun/`. All CSV/JSON outputs identical to the stored ones;
+  error-map PNGs pixel-identical. Main-table scripts rerun with v2 settings (`outputs/S10_rerun/`, `*_v2rerun*` files in
+  `outputs/S7/`, `outputs/check_real_turns/`, `outputs/phone/`): identical CSVs, paper figures pixel-identical.
+  `fix_v2.py` rerun to the scratchpad: identical to `results_5scenes_v2.csv`.
+- Caveats found by reading the code (numbers right, wording must be careful): crop "forward motion in all 113" is forced
+  by PnP reusing the view-1 focal (not used in the paper); "GT floor" is mesh-vs-mesh consistency, not mesh error;
+  6% motion threshold is in-sample; confidence within quintiles 0.46 on average but 0.32 in the hardest fifth.
+- Spearman on the 3,175 S8 pairs without duplicates: conf vs baseline +0.112, conf vs AbsRel(I,J) -0.429, gain vs
+  AbsRel(I,I) +0.504.
+- Paper: `paper/main.tex` rebuilt from `handoff/main_checked_dec17.tex` (old main.tex = handoff/main_current_unverified.tex).
+  Subtitle kept: "How Much Does DUSt3R Use the Second Image?" (student's choice). Added: ideal-triangulation reference
+  (new Table 1), confidence within fifths + loss derivation, classical GRIC row and natural mix + operating point,
+  focal-length explanation for large turns and the crop; all numbers updated to v2 (dups dropped, cluster CI).
+  Removed: the 3-scene >30 cm sentence, a stale \newpage, "context" reading. Error-map figure left out (space).
+- Build: 9 pages, 0 overfull, 0 undefined references.
+
+## Dec 19 round: highlight off, page-1 fix, expert review
+
+- Stripped all 93 `\new{}` marks and the colour macro from `paper/main.tex` (marked copy: `handoff/main_marked_dec19.tex`).
+- Page 1: "more than it moves.¹" and its footnote now end in column 1. Five small paraphrases in the abstract/intro (no numbers changed).
+- Build: 9 pages, 0 Overfull, 0 undefined.
+- DL4CV-expert subagent review (read-only). Checked by hand: `src/error_maps.py` never plots confidence; `fig_cf_examples` uses chess 70->88, the error-map pair is 67->88 (gain 0.0115; closest to the >30 cm median among chess pairs; not checked against the other scenes).
+  Proposal: (1) new full-width qualitative figure, 2 rows (<1 cm pair, >30 cm pair; median-gain pair per bin): I, J, depth F(I,J), conf F(I,I), conf F(I,J), error difference; (2) drop fig_cf_examples (thumbnails into the counterfactual plot); (3) tables 7 -> 2: merge tab:gain into tab:ref, merge tab:auroc + tab:phoneknow, drop tab:cf, tab:turns, tab:phone (their key numbers into text/captions). Estimated net space: positive.
+
+### Dec 19, part 2: review plan applied (student said "Go ahead")
+- **New Fig. 1 (qualitative)**: `src/qual_figure.py` (GPU, a few seconds) -> `outputs/qual/qual_fig.{pdf,png,json}`, copied to
+  `paper/figures/fig_qual.pdf`. Rule: in each bin, the chess pair (no pose jump, no duplicate frame) with gain closest to the
+  bin median (<1 cm: 609 pairs, median 0.00104 -> chess 2 872->877, 0.50 cm, gain 0.00103; >30 cm: 652 pairs, median 0.01163
+  -> chess 6 67->88, 36.5 cm, gain 0.01151). Rerun values match the CSV: AbsRel 0.0597->0.0586, conf 5.93/6.04;
+  AbsRel 0.0533->0.0418, conf 3.78/5.08.
+- **Counterfactual figure** with thumbnails beside the bars: `s7_figure.py --results ../outputs/S7/results.csv --tag all_v2thumbs
+  --paper --cluster --dup_from ../outputs/S10/results_5scenes_v2.csv --thumbs chess,6,67,88 --height 2.4`
+  -> `paper/figures/fig2_counterfactual_thumbs_paper.pdf`. Medians identical to `s7_summary_all_v2rerun.csv`. fig_cf_examples removed from the paper.
+- **Fig. 4A GRIC bar**: `s8_paper_figure.py ... --cluster --exclude_dup --gric ../outputs/S12_rerun/with_hf/auroc_taus_rel.csv
+  --out ../outputs/S10/S8/s8_5scenes_v2gric_paper` -> `paper/figures/fig3_does_dust3r_know_gric_paper.pdf`; GRIC 0.738 [0.705, 0.770].
+- **Tables 7 -> 2**: Table 1 = old gain + ideal-reference tables (sigma=1, co-vis. and t-dir columns dropped; co-vis. 94->61% in
+  caption). Table 2 = 7-Scenes AUROC [CI] + range over other labels (min-max of the old table) + iPhone per scene. Dropped
+  tab:cf, tab:turns, tab:phone; key numbers moved to text/captions (worse-than-I 42-55%, 20 deg CI, crop widths, phone AbsRel).
+- Wording: confidence-scale sentence (C = 1 + e^x, from dust3r `reg_dense_conf`), "low gain" in place of "useless"/"no help"/"added nothing" in 4 places.
+- Build: `main.pdf` 9 pages, 0 Overfull, 0 undefined. `main_changes.tex` -> `main_changes.pdf` shows all Dec 19 changes in blue (same build checks).
+

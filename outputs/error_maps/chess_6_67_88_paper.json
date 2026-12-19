@@ -1,0 +1,13 @@
+{
+ "scene": "chess",
+ "seq": 6,
+ "i": 67,
+ "j": 88,
+ "absrel_II": 0.05330292880535126,
+ "absrel_IJ": 0.04179498553276062,
+ "gain": 0.011507943272590637,
+ "frac_pixels_better": 0.7485907367727048,
+ "frac_pixels_better_by_0p05": 0.08004505246964452,
+ "frac_pixels_worse_by_0p05": 0.011015878248447887,
+ "n_valid": 182010
+}

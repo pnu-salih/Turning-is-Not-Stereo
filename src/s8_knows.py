@@ -9,8 +9,10 @@ opposite direction):
   conf_drop       = conf_II - conf_IJ             confidence lost by adding J
   order_agree     = -order_disagree               (I,J) vs (J,I) agree after similarity alignment
   small_motion    = -t_rel_est                    DUSt3R's own estimated camera translation / median depth
-  (reference, not available to DUSt3R) gt_small_baseline = -baseline_cm
-AUROC with bootstrap 95% CI (2000 resamples, seed 0).
+  (references, not available to DUSt3R) gt_small_baseline = -baseline_cm,
+  gt_small_rel_baseline = -baseline / median GT depth of I (same unit as small_motion)
+AUROC with bootstrap 95% CI (2000 resamples, seed 0); --cluster resamples whole moments (scene, seq, i // 30).
+Also: AUROC per scene, within baseline bins, and with a relative label (gain < --rel_frac x AbsRel F(I,I)).
 
 python src/s8_knows.py --results outputs/S4/results.csv --tag all
 """
@@ -32,6 +34,7 @@ SIGNALS = {
     'order_agree': ('pair-order agreement (low disagreement)', lambda d: -d.order_disagree),
     'small_motion': ("DUSt3R's own estimated motion (small)", lambda d: -d.t_rel_est),
     'gt_small_baseline': ('GT baseline (small) [reference]', lambda d: -d.baseline_cm),
+    'gt_small_rel_baseline': ('GT baseline / depth (small) [reference]', lambda d: -d.baseline_cm / d.depth_I),
 }
 
 ap = argparse.ArgumentParser()
@@ -39,6 +42,9 @@ ap.add_argument('--results', default=os.path.join(ROOT, 'outputs', 'S4', 'result
 ap.add_argument('--tau', type=float, default=None)
 ap.add_argument('--extra_taus', default='0.005,0.01,0.02')
 ap.add_argument('--exclude_pose_jump', action='store_true')
+ap.add_argument('--exclude_dup', action='store_true', help='drop pairs with identical frames (dup_frame, fix_v2.py)')
+ap.add_argument('--cluster', action='store_true', help='cluster bootstrap over moments (scene, seq, i // 30)')
+ap.add_argument('--rel_frac', type=float, default=0.10, help='relative label: gain < rel_frac * AbsRel F(I,I)')
 ap.add_argument('--seed', type=int, default=0)
 ap.add_argument('--tag', default='all')
 ap.add_argument('--out', default=os.path.join(ROOT, 'outputs', 'S8'))
@@ -51,10 +57,32 @@ syn = d[d.kind == 'synth']
 real = d[d.kind == 'real'].copy()
 if a.exclude_pose_jump:
     real = real[real.pose_jump != True]  # noqa: E712
+if a.exclude_dup:
+    print('duplicate-frame pairs dropped:', int(real.dup_frame.sum()))
+    real = real[~real.dup_frame.astype(bool)]
 real = real.dropna(subset=['gain_I', 'conf_IJ', 'conf2_IJ', 'conf_II', 'order_disagree', 't_rel_est'])
+# median GT depth of I (m), cache shared with parallax_compare.py
+cache = os.path.join(ROOT, 'outputs', 'phone', 'depth_I_7scenes.csv')
+dI = pd.read_csv(cache)
+miss = real[['scene', 'seq', 'i']].drop_duplicates().merge(dI, on=['scene', 'seq', 'i'], how='left')
+miss = miss[miss.depth_I.isna()]
+if len(miss):
+    from depth_eval import gt_512
+    dI = pd.concat([dI, miss.assign(depth_I=[float(np.nanmedian(gt_512(r.scene, int(r.seq), int(r.i))))
+                                             for r in miss.itertuples()])], ignore_index=True)
+    dI.to_csv(cache, index=False)
+    print(f'depth cache: added {len(miss)} frames')
+n0 = len(real)
+real = real.merge(dI, on=['scene', 'seq', 'i'], how='left', validate='many_to_one')
+assert len(real) == n0 and real.depth_I.notna().all()
+MOM = (real.scene.astype(str) + '_' + real.seq.astype(str) + '_' + (real.i // 30).astype(str)).values
 tau = a.tau if a.tau is not None else float(np.percentile(syn.gain_I.dropna(), 95))
 print(f'{len(real)} real pairs ({", ".join(sorted(real.scene.unique()))}); tau = {tau:.4f} '
       f'({"given" if a.tau is not None else "95th pct of synthetic gain, n=%d" % syn.gain_I.notna().sum()})')
+
+
+_, INV = np.unique(MOM, return_inverse=True)
+MEMBERS = [np.where(INV == k)[0] for k in range(INV.max() + 1)]
 
 
 def auroc(y, s):
@@ -62,7 +90,10 @@ def auroc(y, s):
     base = roc_auc_score(y, s)
     bs = []
     for _ in range(2000):
-        i = rng.integers(0, len(y), len(y))
+        if a.cluster:
+            i = np.concatenate([MEMBERS[k] for k in rng.integers(0, len(MEMBERS), len(MEMBERS))])
+        else:
+            i = rng.integers(0, len(y), len(y))
         if y[i].min() != y[i].max():
             bs.append(roc_auc_score(y[i], s[i]))
     return base, np.percentile(bs, 2.5), np.percentile(bs, 97.5)
@@ -83,12 +114,37 @@ print('\ndefault tau, with 95% CI:')
 for r in r0.itertuples():
     print(f'  {r.signal:18s} AUROC {r.auroc:.3f} [{r.ci_lo:.3f}, {r.ci_hi:.3f}]   ({r.n_low_gain}/{r.n} low gain)')
 
+# relative label: the second view removed less than rel_frac of the single-view error
+yr = (real.gain_I < a.rel_frac * real.absrel_II).astype(int).values
+rr = []
+for k, (lab, f) in SIGNALS.items():
+    m, lo, hi = auroc(yr, f(real).values)
+    rr.append(dict(label_rule=f'gain < {a.rel_frac:g} x AbsRel(I,I)', signal=k, n=len(yr), n_low_gain=int(yr.sum()),
+                   auroc=m, ci_lo=lo, ci_hi=hi))
+rr = pd.DataFrame(rr)
+rr.to_csv(os.path.join(a.out, f'auroc_rel_{a.tag}.csv'), index=False, float_format='%.4f')
+print(f'\nrelative label (gain < {a.rel_frac:g} x AbsRel F(I,I)): {yr.sum()}/{len(yr)} low gain')
+for r in rr.itertuples():
+    print(f'  {r.signal:22s} AUROC {r.auroc:.3f} [{r.ci_lo:.3f}, {r.ci_hi:.3f}]')
+
+# per scene (default tau)
+ps = []
+for sc, g in real.groupby('scene'):
+    y = (g.gain_I < tau).astype(int).values
+    if 5 <= y.sum() <= len(y) - 5:
+        for k, (lab, f) in SIGNALS.items():
+            ps.append(dict(scene=sc, signal=k, n=len(y), n_low=int(y.sum()), auroc=roc_auc_score(y, f(g))))
+ps = pd.DataFrame(ps)
+ps.to_csv(os.path.join(a.out, f'auroc_by_scene_{a.tag}.csv'), index=False, float_format='%.4f')
+print('\nAUROC per scene (default tau):\n', ps.pivot(index='signal', columns='scene', values='auroc').round(3).to_string())
+print('low-gain share per scene:', ps.groupby('scene').apply(lambda g: round(g.n_low.iloc[0] / g.n.iloc[0], 2)).to_dict())
+
 # within-bin check: does a signal still work when baseline is held roughly fixed?
 wb = []
 for b, g in real.groupby('bbin'):
     y = (g.gain_I < tau).astype(int).values
     if 5 <= y.sum() <= len(y) - 5:
-        for k in ('low_conf', 'conf_drop', 'order_agree', 'small_motion'):
+        for k in ('low_conf', 'conf_drop', 'order_agree', 'small_motion', 'gt_small_rel_baseline'):
             wb.append(dict(bbin=b, signal=k, n=len(y), n_low=int(y.sum()), auroc=roc_auc_score(y, SIGNALS[k][1](g))))
 wb = pd.DataFrame(wb)
 if len(wb):

@@ -66,7 +66,12 @@ for sc in args.scenes:
         bad = ~np.isfinite(T).all(axis=(1, 2))
         seq_info.append(dict(scene=sc, seq=seq, n_frames=len(files), n_bad_pose=int(bad.sum()),
                              contiguous=bool((np.diff(ids) == 1).all())))
-        C, R = T[:, :3, 3], T[:, :3, :3]
+        C, R = T[:, :3, 3], T[:, :3, :3].copy()
+        # 7-Scenes rotation blocks are not exactly orthonormal (det ~0.9995): project onto SO(3), else R^T != R^-1
+        # and the angle below gets a false floor of 0.7-1.75 deg (fixed 2026-12-17)
+        for n in np.where(~bad)[0]:
+            u, _, vt = np.linalg.svd(R[n])
+            R[n] = u @ np.diag([1, 1, np.sign(np.linalg.det(u @ vt))]) @ vt
         for g in range(1, args.max_gap + 1):
             i = np.arange(len(files) - g)
             j = i + g

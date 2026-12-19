@@ -1,0 +1,35 @@
+{
+ "threshold_t_rel": 0.0607613,
+ "precision_sample": 0.8696629213483146,
+ "recall_sample": 0.6573248407643312,
+ "precision_natural": 0.8549804076078737,
+ "recall_natural": 0.2923096998417998,
+ "flagged_share_sample": 0.5627568763831805,
+ "flagged_share_natural": 0.21933411101258557,
+ "gt_rel_baseline_median_flagged": 0.013682014460423303,
+ "gt_rel_baseline_median_unflagged": 0.1760623084683304,
+ "natural_prec_rec_at_0.01": [
+  0.9565288121710573,
+  0.02843050436076424
+ ],
+ "sample_prec_rec_at_0.01": [
+  0.9671457905544147,
+  0.2
+ ],
+ "natural_prec_rec_at_0.02": [
+  0.9323945053618222,
+  0.07897104514407836
+ ],
+ "sample_prec_rec_at_0.02": [
+  0.941921858500528,
+  0.37876857749469217
+ ],
+ "natural_prec_rec_at_0.05": [
+  0.8597639374970014,
+  0.23491802208768328
+ ],
+ "sample_prec_rec_at_0.05": [
+  0.8714023270055113,
+  0.6042462845010615
+ ]
+}

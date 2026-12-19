@@ -1,0 +1,8 @@
+label_rule,signal,n,n_low_gain,auroc,ci_lo,ci_hi
+"gain < 0.1 x AbsRel(I,I)",low_conf,3175,1659,0.3948,0.3413,0.4467
+"gain < 0.1 x AbsRel(I,I)",low_conf2,3175,1659,0.3762,0.3219,0.4305
+"gain < 0.1 x AbsRel(I,I)",conf_drop,3175,1659,0.5330,0.4778,0.5895
+"gain < 0.1 x AbsRel(I,I)",order_agree,3175,1659,0.6200,0.5662,0.6731
+"gain < 0.1 x AbsRel(I,I)",small_motion,3175,1659,0.7537,0.7091,0.7945
+"gain < 0.1 x AbsRel(I,I)",gt_small_baseline,3175,1659,0.7287,0.6752,0.7834
+"gain < 0.1 x AbsRel(I,I)",gt_small_rel_baseline,3175,1659,0.7551,0.7017,0.8036
